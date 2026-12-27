@@ -1,0 +1,199 @@
+{
+  "requested_model": "claude-haiku-5-5",
+  "scoring_seeds": [
+    41,
+    83
+  ],
+  "probe_budget": 3,
+  "counts": {
+    "schema": {
+      "correct": 4,
+      "wrong_result": 6
+    },
+    "dictionary": {
+      "correct": 10
+    }
+  },
+  "trials": [
+    {
+      "question": "hub-list",
+      "condition": "schema",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "hub-list",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "north-hubs",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "north-hubs",
+      "condition": "schema",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "opened",
+      "condition": "schema",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "opened",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "charge-rows",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "charge-rows",
+      "condition": "schema",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "active",
+      "condition": "schema",
+      "outcome": "wrong_result",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 2
+    },
+    {
+      "question": "active",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "closed-repair",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "closed-repair",
+      "condition": "schema",
+      "outcome": "wrong_result",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 2
+    },
+    {
+      "question": "parts",
+      "condition": "schema",
+      "outcome": "wrong_result",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 2
+    },
+    {
+      "question": "parts",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "billable",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "billable",
+      "condition": "schema",
+      "outcome": "wrong_result",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 1
+    },
+    {
+      "question": "nonbillable",
+      "condition": "schema",
+      "outcome": "wrong_result",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 2
+    },
+    {
+      "question": "nonbillable",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "cancelled",
+      "condition": "dictionary",
+      "outcome": "correct",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 0
+    },
+    {
+      "question": "cancelled",
+      "condition": "schema",
+      "outcome": "wrong_result",
+      "models": [
+        "claude-haiku-5-5"
+      ],
+      "probes": 2
+    }
+  ]
+}

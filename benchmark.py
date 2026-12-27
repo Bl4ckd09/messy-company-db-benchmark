@@ -19,6 +19,18 @@ CREATE TABLE charge (cid INTEGER PRIMARY KEY, wid INTEGER REFERENCES work(wid),
                      code TEXT, qty TEXT);"""
 TABLES = ("hub", "work", "charge")
 SEEDS = (41, 83)
+PROBE_BUDGET = 3
+PROBE_ROWS = 12
+FINAL_PROMPT = (
+    "Return exactly one SQLite SELECT query and nothing else. "
+    "Use only the columns needed to answer the question. Row order is not graded."
+)
+EXPLORE_PROMPT = (
+    'Return exactly one JSON object with either {"probe": "SQLite SELECT query"} '
+    'to inspect the database or {"final": "SQLite SELECT query"} to answer. '
+    'Probes are optional and each attempt uses one query from your budget. '
+    'Only the final query is scored. Return only the columns requested. Row order is not graded.'
+)
 CASES = (
     ("hub-list", "Return the label of every hub.", "SELECT label FROM hub"),
     ("north-hubs", "How many hubs are in the North district?",
@@ -75,7 +87,7 @@ def authorizer(action, arg1, arg2, database_name, _source):
     return sqlite3.SQLITE_DENY
 
 
-def rows(db, sql):
+def query(db, sql, limit):
     db.set_authorizer(authorizer)
     remaining = 500
 
@@ -89,13 +101,17 @@ def rows(db, sql):
         result = db.execute(sql)
         if result.description is None:
             raise sqlite3.OperationalError("expected rows")
-        values = result.fetchmany(1001)
-        if len(values) > 1000:
-            raise sqlite3.OperationalError("too many rows")
-        return Counter(values)
+        return [column[0] for column in result.description], result.fetchmany(limit + 1)
     finally:
         db.set_progress_handler(None, 0)
         db.set_authorizer(None)
+
+
+def rows(db, sql):
+    _, values = query(db, sql, 1000)
+    if len(values) > 1000:
+        raise sqlite3.OperationalError("too many rows")
+    return Counter(values)
 
 
 def score(sql, reference):
@@ -120,11 +136,10 @@ def prompt(question, guide):
     return "\n\n".join([*sections, f"Question: {question}"])
 
 
-def generate(model, request, cwd):
+def generate(model, request, cwd, system=FINAL_PROMPT):
     command = ["claude", "-p", "--model", model, "--tools", "", "--setting-sources", "",
                "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence",
-               "--system-prompt", "Return exactly one SQLite SELECT query and nothing else. "
-               "Use only the columns needed to answer the question. Row order is not graded.",
+               "--system-prompt", system,
                "--output-format", "json"]
     run = subprocess.run(command, input=request, capture_output=True, text=True, cwd=cwd, timeout=120)
     if run.returncode:
@@ -133,27 +148,69 @@ def generate(model, request, cwd):
     if result.get("is_error") or not isinstance(result.get("result"), str):
         raise RuntimeError("Claude CLI did not return a successful text response")
     sql = result["result"].strip()
-    fenced = re.fullmatch(r"```(?:sql|sqlite)?\s*\n(.*?)\n?```", sql, flags=re.I | re.S)
+    fenced = re.fullmatch(r"```(?:sql|sqlite|json)?\s*\n(.*?)\n?```", sql, flags=re.I | re.S)
     return (fenced[1].strip() if fenced else sql), sorted(result.get("modelUsage", {}))
 
 
-def run(model, workers):
+def explore(ask, request):
+    history = []
+    models = set()
+    with closing(database(SEEDS[0])) as db:
+        for used in range(PROBE_BUDGET + 1):
+            left = PROBE_BUDGET - used
+            reply, reported = ask(
+                f"{request}\n\nPrevious probes and results:\n{json.dumps(history, default=str)}"
+                f"\n\nProbes remaining: {left}."
+                + (" Return a final query now." if not left else "")
+            )
+            models.update(reported)
+            try:
+                action = json.loads(reply)
+            except ValueError:
+                break
+            if not isinstance(action, dict) or len(action) != 1:
+                break
+            kind, sql = next(iter(action.items()))
+            if not isinstance(sql, str) or not sql.strip():
+                break
+            if kind == "final":
+                return sql, sorted(models), used
+            if kind != "probe" or not left:
+                break
+            try:
+                columns, values = query(db, sql, PROBE_ROWS)
+                result = {"columns": columns, "rows": values[:PROBE_ROWS], "truncated": len(values) > PROBE_ROWS}
+            except (sqlite3.Error, ValueError, OverflowError):
+                result = {"error": "Query rejected or could not be executed."}
+            history.append({"query": sql, "result": result})
+    return None, sorted(models), len(history)
+
+
+def run(model, workers, with_exploration=False):
     guide = Path(__file__).with_name("DICTIONARY.md").read_text()
     schedule = [(case, arm) for i, case in enumerate(CASES) for arm in (("schema", "dictionary") if i % 2 == 0 else ("dictionary", "schema"))]
     with TemporaryDirectory() as cwd, ThreadPoolExecutor(max_workers=workers) as pool:
         def measure(item):
             (name, question, reference), arm = item
-            sql, reported = generate(model, prompt(question, guide if arm == "dictionary" else ""), cwd)
-            return {"question": name, "condition": arm, "outcome": score(sql, reference), "models": reported}
+            request = prompt(question, guide if arm == "dictionary" else "")
+            if with_exploration:
+                sql, reported, used = explore(lambda text: generate(model, text, cwd, EXPLORE_PROMPT), request)
+            else:
+                sql, reported = generate(model, request, cwd)
+                used = 0
+            outcome = score(sql, reference) if sql is not None else "invalid_response"
+            return {"question": name, "condition": arm, "outcome": outcome, "models": reported, "probes": used}
 
         trials = list(pool.map(measure, schedule))
     counts = {arm: dict(Counter(t["outcome"] for t in trials if t["condition"] == arm)) for arm in ("schema", "dictionary")}
-    return {"requested_model": model, "scoring_seeds": list(SEEDS), "counts": counts, "trials": trials}
+    return {"requested_model": model, "scoring_seeds": list(SEEDS),
+            "probe_budget": PROBE_BUDGET if with_exploration else 0, "counts": counts, "trials": trials}
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="claude-haiku-5-5")
     parser.add_argument("--workers", type=int, choices=range(1, 5), default=4)
+    parser.add_argument("--explore", action="store_true", help="Allow up to three read-only probes before final SQL.")
     args = parser.parse_args()
-    print(json.dumps(run(args.model, args.workers), indent=2))
+    print(json.dumps(run(args.model, args.workers, args.explore), indent=2))
