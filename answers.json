@@ -1,0 +1,263 @@
+[
+ {
+  "n": 1,
+  "question_id": 199,
+  "sql": "SELECT DISTINCT d.A2, ROUND(100.0 * (CAST(d.A13 AS DECIMAL(10, 2)) - CAST(d.A12 AS DECIMAL(10, 2))) / NULLIF(CAST(d.A12 AS DECIMAL(10, 2)), 0), 2) FROM loan AS l JOIN account AS a ON l.account_id = a.account_id JOIN district AS d ON a.district_id = d.district_id WHERE l.status = 'D' AND d.A12 <> 0 AND d.A13 IS NOT NULL ORDER BY d.A2",
+  "answer": [
+   [
+    "Beroun",
+    16.32
+   ],
+   [
+    "Blansko",
+    42.4
+   ],
+   [
+    "Brno - mesto",
+    22.5
+   ],
+   [
+    "Brno - venkov",
+    35.0
+   ],
+   [
+    "Bruntal",
+    14.91
+   ],
+   [
+    "Ceske Budejovice",
+    22.14
+   ],
+   [
+    "Chrudim",
+    39.26
+   ],
+   [
+    "Domazlice",
+    13.64
+   ],
+   [
+    "Havlickuv Brod",
+    22.5
+   ],
+   [
+    "Hl.m. Praha",
+    115.0
+   ],
+   [
+    "Hradec Kralove",
+    47.06
+   ],
+   [
+    "Karvina",
+    17.42
+   ],
+   [
+    "Kladno",
+    9.78
+   ],
+   [
+    "Klatovy",
+    11.67
+   ],
+   [
+    "Kromeriz",
+    8.44
+   ],
+   [
+    "Kutna Hora",
+    38.62
+   ],
+   [
+    "Mlada Boleslav",
+    20.0
+   ],
+   [
+    "Novy Jicin",
+    -5.59
+   ],
+   [
+    "Olomouc",
+    26.05
+   ],
+   [
+    "Opava",
+    13.33
+   ],
+   [
+    "Ostrava - mesto",
+    15.74
+   ],
+   [
+    "Plzen - mesto",
+    18.85
+   ],
+   [
+    "Prachatice",
+    28.39
+   ],
+   [
+    "Rokycany",
+    28.57
+   ],
+   [
+    "Rychnov nad Kneznou",
+    43.53
+   ],
+   [
+    "Strakonice",
+    40.0
+   ],
+   [
+    "Svitavy",
+    13.54
+   ],
+   [
+    "Usti nad Orlici",
+    39.6
+   ],
+   [
+    "Zlin",
+    44.38
+   ]
+  ]
+ },
+ {
+  "n": 2,
+  "question_id": 204,
+  "sql": "SELECT COUNT(*) AS txn_count FROM trans AS t WHERE (t.k_symbol IS NULL OR TRIM(t.k_symbol) = '') AND t.account_id IN (SELECT d.account_id FROM disp AS d INNER JOIN client AS c ON d.client_id = c.client_id WHERE c.gender = 'M' AND STRFTIME('%Y', c.birth_date) BETWEEN '1974' AND '1976')",
+  "answer": [
+   [
+    19143
+   ]
+  ]
+ },
+ {
+  "n": 3,
+  "question_id": 205,
+  "sql": "WITH populous AS (SELECT district_id FROM district ORDER BY CAST(A4 AS INTEGER) DESC LIMIT 5), per_district AS (SELECT d.A2 AS district_name, SUM(CASE WHEN l.status IN ('C','D') THEN l.amount ELSE 0 END) * 1.0 / COUNT(a.account_id) AS raw_avg FROM district d JOIN account a ON a.district_id = d.district_id LEFT JOIN loan l ON l.account_id = a.account_id WHERE d.district_id IN (SELECT district_id FROM populous) GROUP BY d.district_id, d.A2) SELECT district_name, ROUND(raw_avg, 0) AS avg_active_loan_per_account FROM per_district ORDER BY raw_avg DESC, district_name",
+  "answer": [
+   [
+    "Brno - mesto",
+    27752.0
+   ],
+   [
+    "Ostrava - mesto",
+    18747.0
+   ],
+   [
+    "Frydek - Mistek",
+    16959.0
+   ],
+   [
+    "Hl.m. Praha",
+    16772.0
+   ],
+   [
+    "Karvina",
+    15224.0
+   ]
+  ]
+ },
+ {
+  "n": 4,
+  "question_id": 207,
+  "sql": "SELECT COUNT(DISTINCT a.account_id) AS qualifying_accounts FROM district AS d JOIN account AS a ON d.district_id = a.district_id JOIN trans AS t ON a.account_id = t.account_id WHERE d.A3 = 'north Bohemia' AND a.date <= '1995-12-31' AND t.bank = 'AB'",
+  "answer": [
+   [
+    32
+   ]
+  ]
+ },
+ {
+  "n": 5,
+  "question_id": 211,
+  "sql": "SELECT COUNT(DISTINCT CASE WHEN t.k_symbol = 'SIPO' THEN t.trans_id END) AS household_payments, COUNT(DISTINCT CASE WHEN t.k_symbol IS NOT NULL AND TRIM(t.k_symbol) <> '' AND t.k_symbol <> 'SIPO' THEN t.trans_id END) AS other_purpose_payments FROM trans AS t JOIN disp AS d ON d.account_id = t.account_id JOIN client AS c ON c.client_id = d.client_id WHERE c.gender = 'M' AND CAST(strftime('%Y', c.birth_date) AS INTEGER) BETWEEN 1974 AND 1976 AND t.amount > 4000",
+  "answer": [
+   [
+    1556,
+    337
+   ]
+  ]
+ },
+ {
+  "n": 6,
+  "question_id": 215,
+  "sql": "SELECT ROUND(SUM(CASE WHEN t.k_symbol = 'SIPO' THEN t.amount ELSE 0 END) * 100.0 / SUM(t.amount), 2) AS sipo_percentage_of_purposed_outgoing_payments FROM trans t JOIN account a ON t.account_id = a.account_id JOIN district d ON a.district_id = d.district_id WHERE d.A2 = 'Pisek' AND t.type = 'VYDAJ' AND t.k_symbol IS NOT NULL AND TRIM(t.k_symbol) <> ''",
+  "answer": [
+   [
+    93.31
+   ]
+  ]
+ },
+ {
+  "n": 7,
+  "question_id": 217,
+  "sql": "WITH ranked AS ( SELECT d.A2 AS district_name, CAST(d.A4 AS INTEGER) AS inhabitants, d.A16 AS crimes_1996 FROM district d WHERE d.A3 = 'central Bohemia' ORDER BY CAST(d.A4 AS INTEGER) DESC, d.A2 LIMIT 3 ) SELECT r.district_name, r.crimes_1996, ROUND((SELECT AVG(crimes_1996) FROM ranked), 2) AS avg_crimes_top3_1996, ROUND((SELECT AVG(A16) FROM district), 2) AS avg_crimes_all_districts_1996, ROUND((SELECT AVG(crimes_1996) FROM ranked) - (SELECT AVG(A16) FROM district), 2) AS difference FROM ranked r ORDER BY r.inhabitants DESC, r.district_name",
+  "answer": [
+   [
+    "Kladno",
+    5892,
+    4915.67,
+    5030.83,
+    -115.16
+   ],
+   [
+    "Mlada Boleslav",
+    4987,
+    4915.67,
+    5030.83,
+    -115.16
+   ],
+   [
+    "Pribram",
+    3868,
+    4915.67,
+    5030.83,
+    -115.16
+   ]
+  ]
+ },
+ {
+  "n": 8,
+  "question_id": 228,
+  "sql": "SELECT COUNT(DISTINCT a.account_id) AS account_count FROM account AS a JOIN loan AS l ON l.account_id = a.account_id WHERE a.district_id = 1 AND a.date <= '1995-12-31' AND l.status IN ('C', 'D')",
+  "answer": [
+   [
+    13
+   ]
+  ]
+ },
+ {
+  "n": 9,
+  "question_id": 229,
+  "sql": "SELECT SUM(CASE WHEN t.k_symbol = 'UROK' THEN t.amount ELSE -t.amount END) AS net_interest FROM trans t WHERE t.date BETWEEN '1998-01-01' AND '1998-12-31' AND t.k_symbol LIKE '%UROK%' AND EXISTS (SELECT 1 FROM disp d WHERE d.account_id = t.account_id AND d.client_id = 2823)",
+  "answer": [
+   [
+    -505
+   ]
+  ]
+ },
+ {
+  "n": 10,
+  "question_id": 232,
+  "sql": "WITH qualifying_districts AS (SELECT d.district_id, d.A11 FROM district d WHERE CAST(d.A4 AS INTEGER) >= 100000 AND EXISTS (SELECT 1 FROM account a WHERE a.district_id = d.district_id AND a.frequency = 'POPLATEK MESICNE' AND a.date BETWEEN '1997-01-01' AND '1997-12-31')) SELECT (SELECT COUNT(*) FROM account a JOIN qualifying_districts q ON a.district_id = q.district_id WHERE a.frequency = 'POPLATEK MESICNE' AND a.date BETWEEN '1997-01-01' AND '1997-12-31') AS monthly_accounts_opened_1997, (SELECT COUNT(*) FROM qualifying_districts) AS district_count, (SELECT ROUND(AVG(A11), 2) FROM qualifying_districts) AS avg_district_salary",
+  "answer": [
+   [
+    569,
+    46,
+    9189.52
+   ]
+  ]
+ },
+ {
+  "n": 11,
+  "question_id": null,
+  "sql": "SELECT SUM(amount) FROM trans WHERE type IN ('VYDAJ','VYBER') AND date BETWEEN '1998-01-01' AND '1998-12-31'",
+  "answer": [
+   [
+    933836905
+   ]
+  ]
+ }
+]

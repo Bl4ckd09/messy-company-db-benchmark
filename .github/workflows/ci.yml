@@ -15,4 +15,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: python -m compileall -q run.py disguise.py test_run.py
+      - run: python -c "from disguise import load_map; assert load_map()"
       - run: python -B -m unittest -v
+        working-directory: synthetic

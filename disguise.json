@@ -1,0 +1,23 @@
+{
+ "tables": {"account":"acct_mst","card":"plastic","client":"cust","disp":"cust_acct","district":"area_ref","loan":"credit","order":"stand_instr","trans":"ledger"},
+ "columns": {
+  "account": {"account_id":"acct_no","district_id":"area_no","frequency":"stmt_cyc","date":"open_dt"},
+  "card": {"card_id":"card_no","disp_id":"link_no","type":"tier","issued":"issue_dt"},
+  "client": {"client_id":"cust_no","gender":"sex","birth_date":"birth_dt","district_id":"area_no"},
+  "disp": {"disp_id":"link_no","client_id":"cust_no","account_id":"acct_no","type":"role"},
+  "district": {"district_id":"area_no","A2":"X9","A3":"X4","A4":"X13","A5":"X2","A6":"X11","A7":"X6","A8":"X15","A9":"X1","A10":"X8","A11":"X3","A12":"X14","A13":"X7","A14":"X12","A15":"X5","A16":"X10"},
+  "loan": {"loan_id":"credit_no","account_id":"acct_no","date":"appr_dt","amount":"amt","duration":"term","payments":"instal","status":"st_cd"},
+  "order": {"order_id":"instr_no","account_id":"acct_no","bank_to":"to_bank","account_to":"to_acct","amount":"amt","k_symbol":"purp_cd"},
+  "trans": {"trans_id":"entry_no","account_id":"acct_no","date":"entry_dt","type":"dir_cd","operation":"mode_cd","amount":"amt","balance":"bal","k_symbol":"purp_cd","bank":"cp_bank","account":"cp_acct"}
+ },
+ "column_order": {"district":["district_id","A9","A5","A11","A3","A15","A7","A13","A10","A2","A16","A6","A14","A4","A12","A8"]},
+ "values": {
+  "account.frequency": {"POPLATEK MESICNE":"OPLATA MIESIECZNA","POPLATEK TYDNE":"OPLATA TYGODNIOWA","POPLATEK PO OBRATU":"OPLATA PO OBROCIE"},
+  "disp.type": {"OWNER":"HOLDER","DISPONENT":"AUTHORISED"},
+  "loan.status": {"A":"M","B":"T","C":"K","D":"R"},
+  "trans.type": {"PRIJEM":"WPLYW","VYDAJ":"WYDATEK","VYBER":"WYPLATA"},
+  "trans.operation": {"VKLAD":"WPLATA","PREVOD Z UCTU":"PRZELEW Z KONTA","PREVOD NA UCET":"PRZELEW NA KONTO","VYBER KARTOU":"WYPLATA KARTA","VYBER":"WYPLATA"},
+  "trans.k_symbol": {"SIPO":"GOSP","POJISTNE":"SKLADKA","UVER":"KREDYT","SLUZBY":"USLUGI","DUCHOD":"EMERYTURA","UROK":"ODSETKI","SANKC. UROK":"ODSETKI KARNE"},
+  "order.k_symbol": {"SIPO":"GOSP","POJISTNE":"SKLADKA","UVER":"KREDYT","LEASING":"DZIERZAWA"}
+ }
+}
