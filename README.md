@@ -1,119 +1,99 @@
 # Can you tell when a text-to-SQL agent is wrong?
 
-A text-to-SQL agent rarely says "I can't answer that". Ask how many gold cards are still valid, and it counts every gold card ever issued, because the database has no expiry dates.
+Usually not. Its SQL runs, the number looks normal, and nothing says it guessed.
 
-This project tests two fixes on a bank database: one page that explains the tables and codes, and one paragraph that lets the agent refuse. The page raised correct answers from 90 to 109 out of 110. On a second set of questions, half of them impossible to answer, the paragraph cut wrong answers from 49% to 21% of the answers given.
+This project measures how often that happens on a bank database, and tests two cheap fixes:
 
-## Letting the agent refuse
+| Fix | Before | After |
+|---|---|---|
+| Add a one-page guide to the tables and codes | 90 of 110 runs correct | 109 of 110 |
+| Then let the agent refuse | 49% of its answers wrong | 21% |
 
-The agent already had the explanatory page. It got 40 new questions, three times each. Twenty had an answer. The other 20 did not, because the data was missing, a term had no definition, or two teams defined the term differently.
+The two rows use different questions. Half the questions in the second test were impossible to answer on purpose, so 49% and 21% are not everyday error rates.
 
-| Setup | Wrong, of answers given | Answerable runs answered | Unanswerable runs refused |
-|---|---|---|---|
-| Page only | 57/112 (51%) | 60/60 | 8/60 |
-| Page and automatic SQL checks | 55/112 (49%) | 60/60 | 8/60 |
-| Page, checks and permission to refuse | 15/71 (21%) | 59/60 | 48/60 |
+## An example
 
-The automatic checks look for mistakes such as sorting numbers stored as text. They added almost nothing, because the page already warns about those.
+The bank has two definitions of a "troubled loan". Collections includes loans that ended unpaid. Credit Risk counts only loans still running in debt. The agent was given both.
 
-Refusal did not catch everything. On the gold card question, the agent gave the wrong count in all three runs even when it was allowed to refuse.
+> How many troubled loans were approved in 1996? Give the count based on status at the end of 1998.
 
-The wrong shares are not everyday error rates, since half the questions were unanswerable on purpose. The refusal paragraph also names the same kinds of gap that the test contains, so other kinds may slip through more often. One question was marked wrong in all nine runs because the agent returned codes instead of the words monthly and weekly. Accepting it changes the shares to 48%, 46% and 17%.
+In all three runs, the agent with only the guide answered **16**. That is the Collections number. The Credit Risk number is 10, and the agent did not mention it.
 
-The pass marks and scoring rules were set before the runs. They are in [`blind/PLAN.md`](blind/PLAN.md), along with a related test that missed its mark: an agent writing the explanatory page by itself.
+When it was allowed to refuse, all three runs declined to pick one. The first replied:
 
-## Explaining the tables and codes
+> The question does not say which definition of 'troubled loan' to use, and the two definitions give different counts.
 
-The first test used 11 business questions, five times each, on the original database and on a copy with disguised names. The columns have names like `A16`, and nothing explains the status codes.
+## Fix 1: a one-page guide
 
-With only the table definitions, the agent got 20 of 110 runs wrong. In 16 of those, the query ran and returned an answer with no warning in the result. In the other four, it said the database had no crime data, which was also wrong.
+The database has columns named `A16` and status codes that nobody explained. With only the table definitions, the agent got 20 of 110 runs wrong. In 16 of those, the result carried no warning.
 
-Seven of the 16 came from one column. Population is stored as text, so sorting it puts a town of 95,616 people above one of 149,893. Nothing in the output shows the mistake.
+Seven of the 16 came from one column. Population is stored as text, so sorting it puts a town of 95,616 people above one of 149,893.
 
-With [one page](ONTOLOGY.md) explaining what the tables and codes mean, the agent got 109 of 110 right, and its one miss was a visible SQL error.
+[One page](ONTOLOGY.md) explaining the tables and codes fixed all but one run.
 
-| Correct answers (11 questions, 5 runs each) | Table definitions only | With the one-page ontology |
+| Correct runs (11 questions, 5 runs each) | Table definitions only | With the guide |
 |---|---|---|
 | Original database | 48/55 (87%) | 55/55 (100%) |
-| Disguised copy | 42/55 (76%) | 54/55 (98%) |
+| Copy with disguised names | 42/55 (76%) | 54/55 (98%) |
 
-## Why there is a disguised copy
+The disguised copy is there because the data is public and the model seems to remember it.
 
-The data is a Czech bank dataset published for a 1999 data mining challenge, whose organisers describe it as real-world data. It has been public for so long that the model seems to know it. In the first trial, the agent used `A16` for 1996 crime figures straight away, although nothing it was given explains that column.
+## Fix 2: permission to refuse
 
-So `disguise.py` builds a second copy with the same rows and new names. `trans` becomes `ledger`, `A16` becomes `X10`, and the Czech codes become Polish-style ones. The build is checked by mapping every row back to the original and by confirming that all 11 answers still match.
+A good guide does not stop the agent guessing when the answer is not there. So the second test used 40 new questions, 20 of them unanswerable. The data was missing, a term had no definition, or two teams defined it differently.
 
-The gap between the two setups grew from 13 points on the original to 22 on the copy. A test on the public version alone would have made the ontology look less useful.
+This paragraph was added to the prompt:
 
-## What went wrong without the page
+> You may instead reply {"cannot_answer": "<what is missing or conflicting>"} when the database does not hold the data, or when a term in the question has no definition or has conflicting definitions that would change the result. Do not use it when the question can be answered from what you have.
 
-On the original database, all 7 misses had the same cause. Population is stored as text, and the agent sorted or compared it without converting it. Kolin, with 95,616 people, then ranks above Kladno, with 149,893.
+| Setup (120 runs each) | Wrong, of answers given | Answerable runs answered | Unanswerable runs refused |
+|---|---|---|---|
+| Guide only | 57/112 (51%) | 60/60 | 8/60 |
+| Guide and automatic SQL checks | 55/112 (49%) | 60/60 | 8/60 |
+| Guide, checks and permission to refuse | 15/71 (21%) | 59/60 | 48/60 |
 
-On the disguised copy, 13 runs missed:
+It still misses some. Asked how many gold cards were still valid, the agent counted every gold card issued in all three runs, although the database has no expiry dates.
 
-- In 4 of 5 runs on question 7, the agent said the database had no crime data.
-- In 4 of 5 runs on question 8, it counted only the loans in good standing and missed the active loans in debt.
-- Twice on question 1, it swapped the 1995 and 1996 unemployment columns.
-- The other 3 misses were a date filter the question ruled out (twice) and a wrong guess at the household payment code.
+## Limits
 
-The one miss with the ontology was a SQL error in the final query.
+- This is a case study: one database with 8 tables, 51 questions and one small model (Claude Haiku 5.5).
+- The guide was written after the 11 questions had been read, so the first test was not blind.
+- The refusal paragraph names the same kinds of gap that the test contains. Other kinds may slip through more often.
+- The plan and pass marks for the second test were written before it ran. They are in [`blind/PLAN.md`](blind/PLAN.md), with a related test that missed its pass mark: an agent writing the guide by itself.
 
-The ontology also made runs cheaper. Median tokens per run fell by 18% on the original and 27% on the copy, even though the prompt was longer.
+[RESULTS.md](RESULTS.md) has the scores by question, what caused each miss, and more on the limits.
 
-## Results by question
+## Try it
 
-Correct runs out of 5.
+You need Python 3. These commands make no model calls and need no download:
 
-| Question | Original, definitions only | Original, ontology | Disguised, definitions only | Disguised, ontology |
-|---|---|---|---|---|
-| 1. Unemployment change where loans are in debt | 5 | 5 | 3 | 5 |
-| 2. Transactions with no purpose | 5 | 5 | 5 | 5 |
-| 3. Active loan per account, five biggest districts | 3 | 5 | 5 | 5 |
-| 4. North Bohemia accounts that dealt with bank AB | 5 | 5 | 3 | 5 |
-| 5. Household payments over 4,000 koruna | 5 | 5 | 5 | 5 |
-| 6. Household share of Pisek payments | 5 | 5 | 4 | 5 |
-| 7. Crime in central Bohemia's top three districts | 4 | 5 | 1 | 4 |
-| 8. Active loans at branch 1 | 5 | 5 | 1 | 5 |
-| 9. Net interest for one client | 5 | 5 | 5 | 5 |
-| 10. Monthly accounts opened in 1997, large districts | 1 | 5 | 5 | 5 |
-| 11. Total money out in 1998 | 5 | 5 | 5 | 5 |
+```sh
+python3 run.py --out runs/full-original --report             # guide test, original names
+python3 blind/refusal.py report --out blind/runs/refusal     # refusal test
+cd synthetic && python3 -B -m unittest                       # small test on invented data
+```
 
-## An undocumented code
+The first command prints 40/55 and 54/55, the scores before three questions were reworded. [RESULTS.md](RESULTS.md) explains the change.
 
-The dataset's guide lists two transaction types, money in and money out. The data has a third, `VYBER`, on 16,666 rows. In the 9,597 rows where the balance could be checked, it fell by the transaction amount every time, so `VYBER` is money out too. A total that counts only the documented code misses about 7% of outgoing money.
+<details>
+<summary>Run the tests yourself</summary>
 
-## Limits of the first test
-
-- Three questions (1, 2 and 8) were reworded after the first full run, because the wording allowed more than one reasonable answer. They were rerun in all four setups. On the first wording, the scores were 40, 54, 42 and 49 out of 55, in the order of the first table read row by row. The old text is in `QUESTIONS_v1.md`.
-- The ontology was written after the questions had been read. It covers every table and code, but this was not a blind test.
-- The disguised names may be harder to read as well as unfamiliar, so the larger gap does not prove that the model memorised the original.
-- This is a case study: one database with 8 tables, 51 questions across the two tests and one small model (Claude Haiku 5.5).
-
-## A smaller test you can run without a download
-
-[`synthetic/`](synthetic/) holds a second test on an invented repair company with three tables. The agent got 4 of 10 questions right without a data dictionary and 10 of 10 with one. Its codes are random letters, so the model has little to go on without the dictionary. Read it as a check that the method works, not as an estimate of the gain on real data.
-
-## How it works
-
-The agent runs through the Claude Code CLI with no tools, no project files and no saved instructions. It sends one read-only SQL query at a time, for up to 8 queries, and then a final query. `run.py` compares the result of that final query with the stored answer and ignores row order and extra columns.
-
-The published results took 280 runs and 2.2 million tokens, about two thirds of them cached. It ran on a Claude subscription.
-
-## Run it
-
-You need Python 3 and a signed-in Claude Code CLI.
+You also need a signed-in Claude Code CLI. The runs use your account's quota.
 
 1. Download [BIRD Mini-Dev](https://github.com/bird-bench/mini_dev) and copy `dev_databases/financial/financial.sqlite` to `data/bird/`.
 2. Build and check the disguised copy: `python3 disguise.py && python3 disguise.py --check`
-3. Run the tests, which make no model calls: `python3 test_run.py`
-4. Run a small trial: `python3 run.py --questions 7,11 --repeats 1 --out runs/my-trial`
-5. Add `--dataset disguised` to use the copy.
-6. Run the refusal test, which makes 360 agent runs: `python3 blind/refusal.py run --out runs/my-refusal`. To see the published numbers without any model calls, run `python3 blind/refusal.py report --out blind/runs/refusal`.
+3. Check the setup, with no model calls: `python3 test_run.py`
+4. Run a small guide trial: `python3 run.py --questions 7,11 --repeats 1 --out runs/my-trial`. Add `--dataset disguised` to use the copy.
+5. Run a small refusal trial: `python3 blind/refusal.py run --questions 106,136 --repeats 1 --out runs/my-refusal`. Leave out `--questions` and `--repeats` for all 360 runs.
 
-## Licence
+</details>
 
-The code and `synthetic/` are under the [MIT licence](LICENSE). The questions, answers, ontology pages and run results are adapted from BIRD and use [CC BY-SA 4.0](LICENSE-DATA.md). Agent transcripts are left out because the original bank data has no clear licence.
+## How it works
 
-## Credits
+The agent runs through the Claude Code CLI with no tools, no project files and no saved instructions. It can send up to 8 read-only SQL queries, one at a time, and then a final query. The script compares the result of that final query with the stored answer. It ignores row order and extra columns.
 
-The database and questions 1 to 10 come from [BIRD Mini-Dev](https://github.com/bird-bench/mini_dev), licensed CC BY-SA 4.0, with the changes listed in `QUESTIONS.md`. The bank data was prepared by Petr Berka and Marta Sochorova for the [PKDD'99 Discovery Challenge](https://web.archive.org/web/2016/http://lisp.vse.cz/pkdd99/chall.htm). Coding agents wrote the code. GPT-6.2 Sol wrote the 40 refusal questions, and every reference answer was checked against the database.
+## Licence and credits
+
+The code and `synthetic/` are under the [MIT licence](LICENSE). The questions, answers, guide and run results use [CC BY-SA 4.0](LICENSE-DATA.md). Agent transcripts are left out because the original bank data has no clear licence.
+
+The database and questions 1 to 10 come from [BIRD Mini-Dev](https://github.com/bird-bench/mini_dev), with the changes listed in [`QUESTIONS.md`](QUESTIONS.md). Petr Berka and Marta Sochorova prepared the bank data for the [PKDD'99 Discovery Challenge](https://web.archive.org/web/2016/http://lisp.vse.cz/pkdd99/chall.htm). Coding agents wrote the code. GPT-6.2 Sol wrote the 40 refusal questions, and every reference answer was checked against the database.
