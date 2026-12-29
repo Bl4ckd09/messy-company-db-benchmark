@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 .modal-profile
 runs/*/transcripts/
+blind/runs/*/transcripts/

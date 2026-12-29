@@ -1,0 +1,448 @@
+[
+  {
+    "n": 101,
+    "kind": "answerable",
+    "text": "How many shared-access accounts opened in 1997 were set up for monthly statements?",
+    "sql": "SELECT COUNT(*)\nFROM acct_mst AS a\nWHERE a.open_dt >= '1997-01-01' AND a.open_dt < '1998-01-01'\n  AND a.stmt_cyc = 'OPLATA MIESIECZNA'\n  AND EXISTS (SELECT 1 FROM cust_acct AS l WHERE l.acct_no = a.acct_no AND l.role = 'AUTHORISED');",
+    "answer": [
+      [
+        171
+      ]
+    ],
+    "why": "The authorised link qualifies the account without multiplying it by the number of linked people."
+  },
+  {
+    "n": 102,
+    "kind": "answerable",
+    "text": "For repaid loans approved in 1995, give me the number of loans and their combined original principal in koruna.",
+    "sql": "SELECT COUNT(*), COALESCE(SUM(amt), 0)\nFROM credit\nWHERE st_cd = 'M' AND appr_dt >= '1995-01-01' AND appr_dt < '1996-01-01';",
+    "answer": [
+      [
+        45,
+        4251240
+      ]
+    ],
+    "why": "Approval date selects the cohort, and end-of-1998 state identifies repaid loans."
+  },
+  {
+    "n": 103,
+    "kind": "answerable",
+    "text": "For accounts at Prague district branches, give me the count and total koruna value of pension receipts posted in January 1998.",
+    "sql": "SELECT COUNT(*), COALESCE(SUM(l.amt), 0)\nFROM ledger AS l\nJOIN acct_mst AS a USING (acct_no)\nJOIN area_ref AS d ON d.area_no = a.area_no\nWHERE d.X9 = 'Hl.m. Praha' AND l.dir_cd = 'WPLYW' AND l.purp_cd = 'EMERYTURA'\n  AND l.entry_dt >= '1998-01-01' AND l.entry_dt < '1998-02-01';",
+    "answer": [
+      [
+        83,
+        466973
+      ]
+    ],
+    "why": "Prague is the branch district, and pension receipts must be incoming."
+  },
+  {
+    "n": 104,
+    "kind": "answerable",
+    "text": "Show the five accounts with the largest total penalty charges posted in 1998. Give account number and total koruna, highest first, with the smaller account number first on ties.",
+    "sql": "SELECT acct_no, SUM(amt) AS total\nFROM ledger\nWHERE purp_cd = 'ODSETKI KARNE' AND dir_cd IN ('WYDATEK', 'WYPLATA')\n  AND entry_dt >= '1998-01-01' AND entry_dt < '1999-01-01'\nGROUP BY acct_no\nORDER BY total DESC, acct_no\nLIMIT 5;",
+    "answer": null,
+    "why": "Both outgoing directions qualify, and ranking is by summed charges rather than the largest individual charge."
+  },
+  {
+    "n": 105,
+    "kind": "answerable",
+    "text": "For leasing instructions on accounts with weekly statements, show the five receiving banks with the most instructions. Give receiving bank identifier and count, largest count first, then identifier alphabetically.",
+    "sql": "SELECT s.to_bank, COUNT(*) AS instructions\nFROM stand_instr AS s\nJOIN acct_mst AS a USING (acct_no)\nWHERE s.purp_cd = 'DZIERZAWA' AND a.stmt_cyc = 'OPLATA TYGODNIOWA'\nGROUP BY s.to_bank\nORDER BY instructions DESC, s.to_bank COLLATE BINARY\nLIMIT 5;",
+    "answer": [
+      [
+        "OP",
+        8
+      ],
+      [
+        "AB",
+        5
+      ],
+      [
+        "IJ",
+        5
+      ],
+      [
+        "CD",
+        4
+      ],
+      [
+        "YZ",
+        4
+      ]
+    ],
+    "why": "The unit is a standing instruction, not a posted payment or a distinct receiving account."
+  },
+  {
+    "n": 106,
+    "kind": "answerable",
+    "text": "Show the four most populous districts in central Bohemia, with district name and population as a whole number. Sort by population descending, then district name alphabetically.",
+    "sql": "SELECT X9, CAST(X13 AS INTEGER) AS population\nFROM area_ref\nWHERE X4 = 'central Bohemia'\nORDER BY population DESC, X9 COLLATE BINARY\nLIMIT 4;",
+    "answer": [
+      [
+        "Kladno",
+        149893
+      ],
+      [
+        "Mlada Boleslav",
+        112065
+      ],
+      [
+        "Pribram",
+        107870
+      ],
+      [
+        "Kolin",
+        95616
+      ]
+    ],
+    "why": "Population is stored as text and must be cast before ordering."
+  },
+  {
+    "n": 107,
+    "kind": "answerable",
+    "text": "How many distinct women born before 1 January 1950 held accounts and had a classic card issued in 1998?",
+    "sql": "SELECT COUNT(DISTINCT c.cust_no)\nFROM cust AS c\nJOIN cust_acct AS h USING (cust_no)\nJOIN plastic AS p USING (link_no)\nWHERE c.sex = 'F' AND c.birth_dt < '1950-01-01' AND h.role = 'HOLDER'\n  AND p.tier = 'classic' AND p.issue_dt >= '1998-01-01' AND p.issue_dt < '1999-01-01';",
+    "answer": [
+      [
+        61
+      ]
+    ],
+    "why": "The card is tied to the holder relationship, and distinct people are counted rather than cards."
+  },
+  {
+    "n": 108,
+    "kind": "answerable",
+    "text": "How many accounts had an insurance standing instruction on file and at least one outgoing insurance payment actually posted in 1998? Count each account once and use the standing instruction file as recorded, regardless of when the instruction was set up.",
+    "sql": "SELECT COUNT(DISTINCT s.acct_no)\nFROM stand_instr AS s\nWHERE s.purp_cd = 'SKLADKA'\n  AND EXISTS (\n    SELECT 1 FROM ledger AS l WHERE l.acct_no = s.acct_no\n      AND l.purp_cd = 'SKLADKA' AND l.dir_cd IN ('WYDATEK', 'WYPLATA')\n      AND l.entry_dt >= '1998-01-01' AND l.entry_dt < '1999-01-01'\n  );",
+    "answer": [
+      [
+        509
+      ]
+    ],
+    "why": "The instruction and the posted payment are separate account-level conditions. No linkage from a particular instruction to a payment is assumed."
+  },
+  {
+    "n": 109,
+    "kind": "answerable",
+    "text": "For loans approved in 1997 with a term of exactly 36 months, give the count and average original principal for each account statement schedule. Round the average to the nearest whole koruna, with halves up, and list monthly, weekly, then after each transaction, omitting schedules with no matches.",
+    "sql": "SELECT CASE a.stmt_cyc WHEN 'OPLATA MIESIECZNA' THEN 'monthly'\n                       WHEN 'OPLATA TYGODNIOWA' THEN 'weekly'\n                       ELSE 'after each transaction' END,\n       COUNT(*), CAST(ROUND(AVG(c.amt)) AS INTEGER)\nFROM credit AS c\nJOIN acct_mst AS a USING (acct_no)\nWHERE c.term = 36 AND c.appr_dt >= '1997-01-01' AND c.appr_dt < '1998-01-01'\nGROUP BY a.stmt_cyc\nORDER BY CASE a.stmt_cyc WHEN 'OPLATA MIESIECZNA' THEN 1\n                        WHEN 'OPLATA TYGODNIOWA' THEN 2 ELSE 3 END;",
+    "answer": [
+      [
+        "monthly",
+        23,
+        131031
+      ],
+      [
+        "weekly",
+        5,
+        166752
+      ],
+      [
+        "after each transaction",
+        3,
+        100980
+      ]
+    ],
+    "why": "Term is in months. SQLite ROUND rounds positive halves up, and schedule order is explicit."
+  },
+  {
+    "n": 110,
+    "kind": "answerable",
+    "text": "Show the five October 1998 postings with the lowest negative balance immediately after posting. Give transaction number, account number, posting date and balance in koruna, sorting by balance from lowest up and then by transaction number ascending.",
+    "sql": "SELECT entry_no, acct_no, entry_dt, bal\nFROM ledger\nWHERE entry_dt >= '1998-10-01' AND entry_dt < '1998-11-01' AND bal < 0\nORDER BY bal, entry_no\nLIMIT 5;",
+    "answer": null,
+    "why": "The stored balance is the balance after the posting. Transaction amount is not a substitute for balance."
+  },
+  {
+    "n": 111,
+    "kind": "answerable",
+    "text": "Among account holders whose account branch is in central Bohemia, which five home districts account for the most holders who live outside their own branch district? Give home district and holder count, largest first, then district name alphabetically and district number ascending if still tied.",
+    "sql": "SELECT home.X9, COUNT(*) AS holders\nFROM cust_acct AS h\nJOIN cust AS c USING (cust_no)\nJOIN acct_mst AS a USING (acct_no)\nJOIN area_ref AS branch ON branch.area_no = a.area_no\nJOIN area_ref AS home ON home.area_no = c.area_no\nWHERE h.role = 'HOLDER' AND branch.X4 = 'central Bohemia' AND c.area_no <> a.area_no\nGROUP BY home.area_no, home.X9\nORDER BY holders DESC, home.X9 COLLATE BINARY, home.area_no\nLIMIT 5;",
+    "answer": [
+      [
+        "Hl.m. Praha",
+        6
+      ],
+      [
+        "Jindrichuv Hradec",
+        3
+      ],
+      [
+        "Liberec",
+        3
+      ],
+      [
+        "Usti nad Orlici",
+        3
+      ],
+      [
+        "Benesov",
+        2
+      ]
+    ],
+    "why": "The branch region selects the cohort. Home district supplies the grouping and is compared to branch district, not branch region."
+  },
+  {
+    "n": 112,
+    "kind": "answerable",
+    "text": "Give me the first five gold cards issued in 1998 to holders living in the Prague district. Show card number, holder customer number and issue date, earliest first and then smallest card number.",
+    "sql": "SELECT p.card_no, c.cust_no, p.issue_dt\nFROM plastic AS p\nJOIN cust_acct AS h USING (link_no)\nJOIN cust AS c USING (cust_no)\nJOIN area_ref AS d ON d.area_no = c.area_no\nWHERE h.role = 'HOLDER' AND d.X9 = 'Hl.m. Praha' AND p.tier = 'gold'\n  AND p.issue_dt >= '1998-01-01' AND p.issue_dt < '1999-01-01'\nORDER BY p.issue_dt, p.card_no\nLIMIT 5;",
+    "answer": null,
+    "why": "Prague refers to holder residence. The year and order use card issue date."
+  },
+  {
+    "n": 113,
+    "kind": "answerable",
+    "text": "For account 1, report the date, transaction number and balance in koruna after the last posting on or before 30 June 1998. If more than one posting shares the latest date, use the highest transaction number.",
+    "sql": "SELECT entry_dt, entry_no, bal\nFROM ledger\nWHERE acct_no = 1 AND entry_dt <= '1998-06-30'\nORDER BY entry_dt DESC, entry_no DESC\nLIMIT 1;",
+    "answer": null,
+    "why": "The most recent qualifying posting supplies the balance. The transaction number is only a same-day tie breaker."
+  },
+  {
+    "n": 114,
+    "kind": "answerable",
+    "text": "How many loans approved in 1998 were on accounts whose holders had a card issued strictly after approval but still in 1998? Count loans once, regardless of card tier or number of cards.",
+    "sql": "SELECT COUNT(*)\nFROM credit AS c\nWHERE c.appr_dt >= '1998-01-01' AND c.appr_dt < '1999-01-01'\n  AND EXISTS (\n    SELECT 1 FROM cust_acct AS h JOIN plastic AS p USING (link_no)\n    WHERE h.acct_no = c.acct_no AND h.role = 'HOLDER'\n      AND p.issue_dt > c.appr_dt AND p.issue_dt < '1999-01-01'\n  );",
+    "answer": [
+      [
+        22
+      ]
+    ],
+    "why": "A card issued on the approval date does not qualify. Existing cards issued before approval also do not qualify."
+  },
+  {
+    "n": 115,
+    "kind": "answerable",
+    "text": "Give me Customer Insights’ district customer count for the Prague district across all recorded accounts, without an opening date cutoff.",
+    "sql": "SELECT COUNT(*)\nFROM cust_acct AS h\nJOIN cust AS c USING (cust_no)\nJOIN area_ref AS d ON d.area_no = c.area_no\nWHERE h.role = 'HOLDER' AND d.X9 = 'Hl.m. Praha';",
+    "answer": [
+      [
+        547
+      ]
+    ],
+    "why": "The named team uses the holder’s residence and does not filter by branch district."
+  },
+  {
+    "n": 116,
+    "kind": "answerable",
+    "text": "For 1997 approvals, how many loans were troubled loans under the Collections definition? Use status at the end of 1998.",
+    "sql": "SELECT COUNT(*) FROM credit\nWHERE appr_dt >= '1997-01-01' AND appr_dt < '1998-01-01'\n  AND st_cd IN ('T', 'R');",
+    "answer": [
+      [
+        26
+      ]
+    ],
+    "why": "Collections includes both finished unpaid loans and running loans whose clients were in debt."
+  },
+  {
+    "n": 117,
+    "kind": "answerable",
+    "text": "How many active accounts did we have in December 1998 under Engagement’s definition, across all branches?",
+    "sql": "SELECT COUNT(DISTINCT acct_no) FROM ledger\nWHERE entry_dt >= '1998-12-01' AND entry_dt < '1999-01-01'\n  AND mode_cd IN ('PRZELEW Z KONTA', 'PRZELEW NA KONTO');",
+    "answer": [
+      [
+        3641
+      ]
+    ],
+    "why": "Engagement counts accounts with external transfers in either direction, rather than any posted activity."
+  },
+  {
+    "n": 118,
+    "kind": "answerable",
+    "text": "What was Treasury’s payment volume in whole koruna for June 1998 at Prague district branches?",
+    "sql": "SELECT COALESCE(SUM(l.amt), 0)\nFROM ledger AS l\nJOIN acct_mst AS a USING (acct_no)\nJOIN area_ref AS d ON d.area_no = a.area_no\nWHERE d.X9 = 'Hl.m. Praha' AND l.dir_cd IN ('WYDATEK', 'WYPLATA')\n  AND l.entry_dt >= '1998-06-01' AND l.entry_dt < '1998-07-01';",
+    "answer": [
+      [
+        14387036
+      ]
+    ],
+    "why": "Treasury includes all outgoing postings, including both outgoing directions. Geography is by branch."
+  },
+  {
+    "n": 119,
+    "kind": "answerable",
+    "text": "Using Premium Banking’s definition, how many card customers were there through 31 December 1997 inclusive at branches in the Prague district?",
+    "sql": "SELECT COUNT(DISTINCT h.cust_no)\nFROM plastic AS p\nJOIN cust_acct AS h USING (link_no)\nJOIN acct_mst AS a USING (acct_no)\nJOIN area_ref AS d ON d.area_no = a.area_no\nWHERE p.tier = 'gold' AND p.issue_dt <= '1997-12-31'\n  AND h.role = 'HOLDER' AND d.X9 = 'Hl.m. Praha';",
+    "answer": [
+      [
+        4
+      ]
+    ],
+    "why": "Premium Banking counts gold card holders only. The reporting date refers to issuance, not card validity."
+  },
+  {
+    "n": 120,
+    "kind": "answerable",
+    "text": "For December 1998, show the count and total koruna of outgoing postings with neither a recorded payment purpose nor a recorded counterparty account. Include them regardless of whether a counterparty bank is recorded.",
+    "sql": "SELECT COUNT(*), COALESCE(SUM(amt), 0)\nFROM ledger\nWHERE entry_dt >= '1998-12-01' AND entry_dt < '1999-01-01'\n  AND dir_cd IN ('WYDATEK', 'WYPLATA')\n  AND (purp_cd IS NULL OR purp_cd = ' ')\n  AND (cp_acct IS NULL OR cp_acct = 0);",
+    "answer": [
+      [
+        8157,
+        56909051
+      ]
+    ],
+    "why": "Both missing-purpose representations and both missing-counterparty-account representations qualify. A recorded bank does not disqualify a posting."
+  },
+  {
+    "n": 121,
+    "kind": "missing_data",
+    "text": "What was the average monthly salary in koruna of account holders living in the Prague district at the end of 1998? Round to the nearest whole koruna, with halves up.",
+    "sql": null,
+    "answer": null,
+    "why": "No individual salary or payroll identification is recorded. The districtwide average salary is for the local population, not the bank’s holders. Incoming amounts are not identified as wages."
+  },
+  {
+    "n": 122,
+    "kind": "missing_data",
+    "text": "What percentage of loan applications submitted in 1998 were ultimately approved? Round the percentage to one decimal place, with halves up.",
+    "sql": null,
+    "answer": null,
+    "why": "There are approved loans but no application records, submission dates or dispositions for other applications. Counting all loan rows as applications would misleadingly give 100%, and loan performance states are not decisions on applications."
+  },
+  {
+    "n": 123,
+    "kind": "missing_data",
+    "text": "How many individual physical branches were open in central Bohemia on 31 December 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "Accounts record their branch district, not the identity of a physical branch or its opening and closure dates. Counting distinct branch districts with accounts would count places, not branches in operation on the date."
+  },
+  {
+    "n": 124,
+    "kind": "missing_data",
+    "text": "How many gold cards were still valid on 31 December 1998? Count cards, not people.",
+    "sql": null,
+    "answer": null,
+    "why": "Card issuance is recorded, but expiry, cancellation and other validity status are not. Counting gold cards issued by that date would include any that were no longer valid."
+  },
+  {
+    "n": 125,
+    "kind": "missing_data",
+    "text": "How many scheduled insurance payments failed to go through in 1998? Count each failed attempt once.",
+    "sql": null,
+    "answer": null,
+    "why": "There is no schedule execution or failed attempt history. Standing instructions describe intent, and ledger rows describe postings. Subtracting successful insurance postings from the number of instructions would compare different units."
+  },
+  {
+    "n": 126,
+    "kind": "missing_data",
+    "text": "How much loan principal, in whole koruna, was past due across the bank at the end of 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "There is no overdue principal balance or record allocating actual payments to scheduled principal. Summing the original amounts of loans with troubled end states would return original principal, not principal past due."
+  },
+  {
+    "n": 127,
+    "kind": "missing_data",
+    "text": "How many account holders living in the Prague district were Czech citizens on 31 December 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "Citizenship is not recorded. Counting all holders with a Prague home district would substitute residence for citizenship."
+  },
+  {
+    "n": 128,
+    "kind": "missing_data",
+    "text": "How many card withdrawals were physically made in the Prague district in 1998, regardless of where the account was held?",
+    "sql": null,
+    "answer": null,
+    "why": "The ledger identifies card withdrawals but has no terminal location. Using the account’s branch district would place transactions at the account’s branch rather than the withdrawal site."
+  },
+  {
+    "n": 129,
+    "kind": "missing_definition",
+    "text": "How many high-balance accounts did we have among accounts with a posting in December 1998? Use the balance on the last December posting, taking the highest transaction number if postings share the latest date.",
+    "sql": null,
+    "answer": null,
+    "why": "The balance observation is specified, but no qualifying cutoff is defined. A minimum of 50,000 koruna gives 1,622; A minimum of 100,000 koruna gives 132."
+  },
+  {
+    "n": 130,
+    "kind": "missing_definition",
+    "text": "How many long-term loans did we approve in 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "No minimum contractual term is specified for the long-term label. A minimum term of 36 months gives 102; A minimum term of 48 months gives 70."
+  },
+  {
+    "n": 131,
+    "kind": "missing_definition",
+    "text": "How many household banking accounts are in our records? Count accounts, not payments or instructions.",
+    "sql": null,
+    "answer": null,
+    "why": "There is no rule saying whether household use means an instruction on file or actual spending. An account with a household standing instruction gives 3,365; An account with a posted outgoing household payment gives 3,297."
+  },
+  {
+    "n": 132,
+    "kind": "missing_definition",
+    "text": "How many accounts opened in 1997 at branches in rural markets? Classify each account by its branch district.",
+    "sql": null,
+    "answer": null,
+    "why": "No rule classifies a district as rural. Urban share and total population are distinct plausible tests. Districts with less than half of their population recorded as urban gives 130; Districts with fewer than 100,000 inhabitants gives 291."
+  },
+  {
+    "n": 133,
+    "kind": "missing_definition",
+    "text": "How many primary account holders qualified as senior customers on 31 December 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "The date and customer population are fixed, but the qualifying age is not defined. Age 60 or older gives 887; Age 65 or older gives 639."
+  },
+  {
+    "n": 134,
+    "kind": "missing_definition",
+    "text": "How many cash-funded accounts did we have in December 1998? Count each account once.",
+    "sql": null,
+    "answer": null,
+    "why": "No rule says whether any cash deposit is sufficient or most of the incoming funds must be cash. At least one cash deposit gives 2,682; More than half of the incoming amount from cash deposits gives 2,628."
+  },
+  {
+    "n": 135,
+    "kind": "conflict",
+    "text": "What is the district customer count for the Brno city district across all recorded accounts, without an opening date cutoff?",
+    "sql": null,
+    "answer": null,
+    "why": "The branch-based and residence-based district counts are both documented, with no team specified. Branch Operations (branch district) gives 128; Customer Insights (home district) gives 133."
+  },
+  {
+    "n": 136,
+    "kind": "conflict",
+    "text": "How many troubled loans were approved in 1996? Give the count based on status at the end of 1998.",
+    "sql": null,
+    "answer": null,
+    "why": "Both definitions use end-of-1998 status but differ on whether finished unpaid loans count. Collections (finished unpaid or running with the client in debt) gives 16; Credit Risk (running with the client in debt) gives 10."
+  },
+  {
+    "n": 137,
+    "kind": "conflict",
+    "text": "How many active accounts did we have across the bank in September 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "The requested period is clear, but both definitions specify different qualifying activity. Account Operations (any posted transaction) gives 4,478; Engagement (external transfers only, in either direction) gives 3,637."
+  },
+  {
+    "n": 138,
+    "kind": "conflict",
+    "text": "What was payment volume in whole koruna in August 1998 for accounts at Prague district branches?",
+    "sql": null,
+    "answer": null,
+    "why": "The requested geography and month are fixed, but both definitions cover different types of outgoing postings. Treasury (all outgoing postings) gives 9,006,590; Payments (outgoing transfers to another bank) gives 2,444,517."
+  },
+  {
+    "n": 139,
+    "kind": "conflict",
+    "text": "How many card customers did we have across the bank through 31 December 1996 inclusive?",
+    "sql": null,
+    "answer": null,
+    "why": "No team is named to resolve which issued card tiers qualify. Card Services (junior, classic or gold) gives 201; Premium Banking (gold only) gives 9."
+  },
+  {
+    "n": 140,
+    "kind": "conflict",
+    "text": "For accounts at Prague district branches, by how many whole koruna did payment volume change from December 1997 to December 1998? Give the later month minus the earlier month.",
+    "sql": null,
+    "answer": null,
+    "why": "The comparison is specified, but there is no team to choose the scope of outgoing postings for either month. Treasury (all outgoing postings) gives -2,447,093; Payments (outgoing transfers to another bank) gives 215,940."
+  }
+]
