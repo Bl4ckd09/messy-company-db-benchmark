@@ -2,14 +2,15 @@
 
 Usually not. Its SQL runs, the number looks normal, and nothing says it guessed.
 
-This project measures how often that happens on a bank database, and tests two cheap fixes:
+This project measures how often that happens on a bank database, and tests three cheap fixes:
 
 | Fix | Before | After |
 |---|---|---|
 | Add a one-page guide to the tables and codes | 90 of 110 runs correct | 109 of 110 |
 | Then let the agent refuse | 49% of its answers wrong | 21% |
+| With a guide the agent drafted, ask the data owner six questions | 15 of 30 correct, the rest refused | 26 of 30 |
 
-The two rows use different questions. Half the questions in the second test were impossible to answer on purpose, so 49% and 21% are not everyday error rates.
+Each row uses different questions. Half the questions in the second test were impossible to answer on purpose, and most in the third were picked because the draft guide lacked a fact. None of these are everyday error rates.
 
 ## An example
 
@@ -54,12 +55,44 @@ This paragraph was added to the prompt:
 
 It still misses some. Asked how many gold cards were still valid, the agent counted every gold card issued in all three runs, although the database has no expiry dates.
 
+### Gaps the paragraph does not mention
+
+The paragraph names missing data and unclear terms. A follow-up test used 20 questions that fail for other reasons, each paired with a similar question that has an answer. Each ran twice.
+
+| Setup, with the full guide | Impossible runs answered | Answerable runs correct |
+|---|---|---|
+| Refusal allowed, no advice on when | 23/40 | 40/40 |
+| "Answer only if the data supports every part of the question" | 17/40 | 40/40 |
+| The paragraph above | 12/40 | 40/40 |
+
+The paragraph helped on gaps it never names, at no cost to the answerable questions. It is not enough on its own. Asked for the average salary of account holders in Central Bohemia, the agent answered 9,415 both times. That is the average for the districts where they live. The database does not record what any customer earns.
+
+A second agent that reviewed each answer cut the 12 to 8, but it also rejected 4 correct answers and used about 50% more tokens. It missed its pass mark, and so did asking the agent to list its evidence first.
+
+## Fix 3: ask the data owner
+
+A person wrote the guide in the first two tests. Here the agent drafted one from a profile of the data, 20 saved queries and an old internal note with three planted mistakes. The draft had no wrong facts, but it covered only about half of the known ones and listed what it could not work out.
+
+Next came six questions for the data owner, such as what each loan status code means. The answers were added to the draft as written.
+
+| Guide | Needs a fact the draft lacks | Answerable from the draft | Impossible, refused |
+|---|---|---|---|
+| Draft only | 5/20 | 10/10 | 10/10 |
+| Draft and six answers, questions from a schema checklist | 13/20 | 10/10 | 10/10 |
+| Draft and six answers, questions based on the draft's gaps | 16/20 | 10/10 | 10/10 |
+
+No setup gave a wrong answer. When a fact was missing, the agent refused. Questions based on the gaps beat the checklist by 3, short of the 4 set as the pass mark, so this test does not show that they are better.
+
+The data owner was simulated by a second model that could read the full guide. A real one may be busy, unsure or wrong.
+
 ## Limits
 
-- This is a case study: one database with 8 tables, 51 questions and one small model (Claude Haiku 5.5).
+- This is a case study: one database with 8 tables, 131 questions and one small model (Claude Haiku 5.5).
 - The guide was written after the 11 questions had been read, so the first test was not blind.
-- The refusal paragraph names the same kinds of gap that the test contains. Other kinds may slip through more often.
-- The plan and pass marks for the second test were written before it ran. They are in [`blind/PLAN.md`](blind/PLAN.md), with a related test that missed its pass mark: an agent writing the guide by itself.
+- Scoring ignores extra columns in an answer. Counting them as wrong gives 88 and 107 of 110 in the guide test, and 51% and 24% wrong in the refusal test. One run in the gap test would also change. The data owner scores stay the same.
+- The data owner test ran each question once, with one draft guide.
+- One of the 20 impossible questions in the follow-up test turned out to have a fair answer. Leaving it out changes no conclusion.
+- The plans and pass marks for the refusal, gap and data owner tests were written before each one ran. They are in [`PLAN.md`](blind/PLAN.md), [`GAPS.md`](blind/GAPS.md) and [`OWNER.md`](blind/OWNER.md).
 
 [RESULTS.md](RESULTS.md) has the scores by question, what caused each miss, and more on the limits.
 
@@ -70,6 +103,8 @@ You need Python 3. These commands make no model calls and need no download:
 ```sh
 python3 run.py --out runs/full-original --report             # guide test, original names
 python3 blind/refusal.py report --out blind/runs/refusal     # refusal test
+python3 blind/gaps.py report --out blind/runs/gaps           # gaps and reviewer
+python3 blind/owner.py report --out blind/runs/owner         # data owner test
 cd synthetic && python3 -B -m unittest                       # small test on invented data
 ```
 
@@ -96,4 +131,4 @@ The agent runs through the Claude Code CLI with no tools, no project files and n
 
 The code and `synthetic/` are under the [MIT licence](LICENSE). The questions, answers, guide and run results use [CC BY-SA 4.0](LICENSE-DATA.md). Agent transcripts are left out because the original bank data has no clear licence.
 
-The database and questions 1 to 10 come from [BIRD Mini-Dev](https://github.com/bird-bench/mini_dev), with the changes listed in [`QUESTIONS.md`](QUESTIONS.md). Petr Berka and Marta Sochorova prepared the bank data for the [PKDD'99 Discovery Challenge](https://web.archive.org/web/2016/http://lisp.vse.cz/pkdd99/chall.htm). Coding agents wrote the code. GPT-6.2 Sol wrote the 40 refusal questions, and every reference answer was checked against the database.
+The database and questions 1 to 10 come from [BIRD Mini-Dev](https://github.com/bird-bench/mini_dev), with the changes listed in [`QUESTIONS.md`](QUESTIONS.md). Petr Berka and Marta Sochorova prepared the bank data for the [PKDD'99 Discovery Challenge](https://web.archive.org/web/2016/http://lisp.vse.cz/pkdd99/chall.htm). Coding agents wrote the code. GPT-6.2 Sol wrote the 120 questions in the refusal, gap and data owner tests, and played the data owner. Claude Opus 5.6 drafted the guide and wrote the questions for the data owner. Every reference answer was checked against the database.

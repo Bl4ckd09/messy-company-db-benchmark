@@ -1,6 +1,6 @@
 # Can an agent write the guide itself, and refuse when it can't?
 
-This is the plan as committed before the tests, with results added at the end. This repo holds the refusal test (Part C). The files from Part A (evidence, drafts and `scores.json`) are not included. Questions 104, 110, 112 and 113 return rows for individual accounts, so their answers and results are left out. `refusal.py` rebuilds the reference answers from the SQL.
+This is the plan as committed before the tests, with results added at the end. This repo holds the refusal test (Part C). From Part A, only the first draft, the old note and the saved queries are included. Questions 104, 110, 112 and 113 return rows for individual accounts, so their answers and results are left out. `refusal.py` rebuilds the reference answers from the SQL.
 
 Written 2026-12-29, before any draft, evidence pack or new question existed.
 

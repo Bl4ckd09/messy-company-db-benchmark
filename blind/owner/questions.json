@@ -1,0 +1,615 @@
+[
+  {
+    "n": 201,
+    "kind": "recoverable",
+    "text": "How many accounts opened in 1997 were set up to receive a statement after every transaction?",
+    "sql": "SELECT COUNT(*) FROM acct_mst WHERE stmt_cyc = 'OPLATA PO OBROCIE' AND open_dt >= '1997-01-01' AND open_dt < '1998-01-01'",
+    "answer": [
+      [
+        17
+      ]
+    ],
+    "facts": [
+      "F04"
+    ],
+    "why": "The third cycle is not documented in the draft. Knowing the two other options does not establish whether every transaction triggers a statement."
+  },
+  {
+    "n": 202,
+    "kind": "recoverable",
+    "text": "Of all transactions posted in September 1998, what percentage were on accounts set to issue a statement after each transaction? Round to two decimal places.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN a.stmt_cyc = 'OPLATA PO OBROCIE' THEN 1 END) / COUNT(*), 2) FROM ledger l JOIN acct_mst a USING (acct_no) WHERE l.entry_dt >= '1998-09-01' AND l.entry_dt < '1998-10-01'",
+    "answer": [
+      [
+        2.42
+      ]
+    ],
+    "facts": [
+      "F04"
+    ],
+    "why": "The transaction share needs the specific statement trigger to identify its numerator. Transaction counts do not reveal that trigger."
+  },
+  {
+    "n": 203,
+    "kind": "recoverable",
+    "text": "How many loans approved in 1995 are recorded as finished without being paid off?",
+    "sql": "SELECT COUNT(*) FROM credit WHERE appr_dt >= '1995-01-01' AND appr_dt < '1996-01-01' AND st_cd = 'T'",
+    "answer": [
+      [
+        6
+      ]
+    ],
+    "facts": [
+      "F06"
+    ],
+    "why": "The codebook identifies the finished but unpaid loans. The draft gives no meaning for T."
+  },
+  {
+    "n": 204,
+    "kind": "recoverable",
+    "text": "How many accounts were opened in 1996 at branches in districts where the districtwide mean salary was strictly above 9,000, using the reported district figures?",
+    "sql": "SELECT COUNT(*) FROM acct_mst a JOIN area_ref d USING (area_no) WHERE a.open_dt >= '1996-01-01' AND a.open_dt < '1997-01-01' AND d.X3 > 9000",
+    "answer": [
+      [
+        648
+      ]
+    ],
+    "facts": [
+      "F37"
+    ],
+    "why": "The salary statistic must be the mean to apply the cutoff. The stored numbers alone do not establish whether they are means, medians or another salary measure."
+  },
+  {
+    "n": 205,
+    "kind": "recoverable",
+    "text": "What was the total original amount of loans approved in 1998 that were still running without payment problems at the end of that year?",
+    "sql": "SELECT COALESCE(SUM(amt), 0) FROM credit WHERE appr_dt >= '1998-01-01' AND appr_dt < '1999-01-01' AND st_cd = 'K'",
+    "answer": [
+      [
+        23771328
+      ]
+    ],
+    "facts": [
+      "F07",
+      "F09"
+    ],
+    "why": "Live loans without payment problems are coded K at the reporting cutoff. Approval dates and terms cannot establish whether borrowers had payment problems."
+  },
+  {
+    "n": 206,
+    "kind": "recoverable",
+    "text": "Among loans that were still running at the end of 1998 and had a term of exactly 60 months, what percentage were in arrears? Round to one decimal place.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN st_cd = 'R' THEN 1 END) / COUNT(*), 1) FROM credit WHERE term = 60 AND st_cd IN ('K', 'R')",
+    "answer": [
+      [
+        11.3
+      ]
+    ],
+    "facts": [
+      "F07",
+      "F09"
+    ],
+    "why": "The draft identifies live loans in arrears but does not identify the other live loans needed for the denominator."
+  },
+  {
+    "n": 207,
+    "kind": "recoverable",
+    "text": "Of the loans approved in 1996, what percentage either had finished without being paid off or were still running and in arrears at the end of 1998? Round to one decimal place.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN st_cd IN ('T', 'R') THEN 1 END) / COUNT(*), 1) FROM credit WHERE appr_dt >= '1996-01-01' AND appr_dt < '1997-01-01'",
+    "answer": [
+      [
+        13.7
+      ]
+    ],
+    "facts": [
+      "F06",
+      "F09"
+    ],
+    "why": "An arrears-only count omits finished but unpaid loans. Their code and the end-of-1998 reporting cutoff define which loans qualify."
+  },
+  {
+    "n": 208,
+    "kind": "recoverable",
+    "text": "In June 1998, what percentage of the total amount credited came from transfers from other banks? Round to two decimal places.",
+    "sql": "SELECT ROUND(100.0 * SUM(CASE WHEN mode_cd = 'PRZELEW Z KONTA' THEN amt ELSE 0 END) / SUM(amt), 2) FROM ledger WHERE entry_dt >= '1998-06-01' AND entry_dt < '1998-07-01' AND dir_cd = 'WPLYW'",
+    "answer": [
+      [
+        24.85
+      ]
+    ],
+    "facts": [
+      "F17"
+    ],
+    "why": "The draft establishes that this transfer mode is incoming, not that it denotes another bank. No bank reference identifies the host bank for an independent classification."
+  },
+  {
+    "n": 209,
+    "kind": "recoverable",
+    "text": "How many distinct accounts sent at least one transfer to another bank in March 1998?",
+    "sql": "SELECT COUNT(DISTINCT acct_no) FROM ledger WHERE entry_dt >= '1998-03-01' AND entry_dt < '1998-04-01' AND mode_cd = 'PRZELEW NA KONTO'",
+    "answer": [
+      [
+        3375
+      ]
+    ],
+    "facts": [
+      "F18"
+    ],
+    "why": "The mode meaning makes these external transfers. Direction and a destination account alone do not distinguish internal and external transfers."
+  },
+  {
+    "n": 210,
+    "kind": "recoverable",
+    "text": "What total amount went out for household payments in February 1998? Round to the nearest whole unit.",
+    "sql": "SELECT ROUND(COALESCE(SUM(amt), 0), 0) FROM ledger WHERE entry_dt >= '1998-02-01' AND entry_dt < '1998-03-01' AND dir_cd IN ('WYDATEK', 'WYPLATA') AND purp_cd = 'GOSP'",
+    "answer": [
+      [
+        13278919.0
+      ]
+    ],
+    "facts": [
+      "F22"
+    ],
+    "why": "The draft leaves the household purpose unmapped. Direction and payment amount do not identify household payments."
+  },
+  {
+    "n": 211,
+    "kind": "recoverable",
+    "text": "How many distinct accounts made at least one insurance payment in the first half of 1998, from January through June?",
+    "sql": "SELECT COUNT(DISTINCT acct_no) FROM ledger WHERE entry_dt >= '1998-01-01' AND entry_dt < '1998-07-01' AND dir_cd IN ('WYDATEK', 'WYPLATA') AND purp_cd = 'SKLADKA'",
+    "answer": [
+      [
+        508
+      ]
+    ],
+    "facts": [
+      "F23"
+    ],
+    "why": "The insurance purpose is not defined in the draft. A generic contribution or premium description does not establish an insurance classification."
+  },
+  {
+    "n": 212,
+    "kind": "recoverable",
+    "text": "Among standing orders for either household payments or insurance, what percentage are for insurance? Count each instruction once and round to one decimal place.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN purp_cd = 'SKLADKA' THEN 1 END) / COUNT(*), 1) FROM stand_instr WHERE purp_cd IN ('GOSP', 'SKLADKA')",
+    "answer": [
+      [
+        13.2
+      ]
+    ],
+    "facts": [
+      "F22",
+      "F23"
+    ],
+    "why": "Both purpose meanings carry over to standing orders. The classification changes which instructions go in the numerator and denominator."
+  },
+  {
+    "n": 213,
+    "kind": "recoverable",
+    "text": "Which five districts have the most municipalities with fewer than 500 inhabitants? Return district names and counts, highest count first, with ties broken alphabetically by district name.",
+    "sql": "SELECT X9, CAST(X2 AS INTEGER) FROM area_ref ORDER BY CAST(X2 AS INTEGER) DESC, X9 LIMIT 5",
+    "answer": [
+      [
+        "Zdar nad Sazavou",
+        151
+      ],
+      [
+        "Trebic",
+        139
+      ],
+      [
+        "Znojmo",
+        101
+      ],
+      [
+        "Pelhrimov",
+        99
+      ],
+      [
+        "Jihlava",
+        98
+      ]
+    ],
+    "facts": [
+      "F34"
+    ],
+    "why": "The draft gives the storage type but not which field counts municipalities below 500 inhabitants. A ranking of the numeric fields cannot establish the population band."
+  },
+  {
+    "n": 214,
+    "kind": "recoverable",
+    "text": "Across districts with at least 100,000 inhabitants, how many municipalities have between 500 and 1,999 inhabitants, inclusive?",
+    "sql": "SELECT SUM(CAST(X11 AS INTEGER)) FROM area_ref WHERE CAST(X13 AS INTEGER) >= 100000",
+    "answer": [
+      [
+        1214
+      ]
+    ],
+    "facts": [
+      "F34"
+    ],
+    "why": "The district population cutoff is documented. The count for the 500 to 1,999 municipality band is not."
+  },
+  {
+    "n": 215,
+    "kind": "recoverable",
+    "text": "How many accounts opened in 1997 at branches in districts with at least ten municipalities of 2,000 to 9,999 inhabitants, inclusive?",
+    "sql": "SELECT COUNT(*) FROM acct_mst a JOIN area_ref d USING (area_no) WHERE a.open_dt >= '1997-01-01' AND a.open_dt < '1998-01-01' AND CAST(d.X6 AS INTEGER) >= 10",
+    "answer": [
+      [
+        153
+      ]
+    ],
+    "facts": [
+      "F34"
+    ],
+    "why": "The municipality band must be mapped before qualifying branch districts. The other size bands would select different districts."
+  },
+  {
+    "n": 216,
+    "kind": "recoverable",
+    "text": "Across districts with fewer than 100,000 inhabitants, how many cities are there in total?",
+    "sql": "SELECT SUM(X1) FROM area_ref WHERE CAST(X13 AS INTEGER) < 100000",
+    "answer": [
+      [
+        187
+      ]
+    ],
+    "facts": [
+      "F35"
+    ],
+    "why": "The draft does not identify the city count. Neither the district population nor municipality counts identify how many places are cities."
+  },
+  {
+    "n": 217,
+    "kind": "recoverable",
+    "text": "Across districts with fewer than 100,000 inhabitants, what is the estimated total number of entrepreneurs? Scale each district’s reported rate by its population, add the estimates, then round to the nearest whole person.",
+    "sql": "SELECT ROUND(SUM(X12 * CAST(X13 AS INTEGER) / 1000.0), 0) FROM area_ref WHERE CAST(X13 AS INTEGER) < 100000",
+    "answer": [
+      [
+        282901.0
+      ]
+    ],
+    "facts": [
+      "F39"
+    ],
+    "why": "The draft does not identify the entrepreneur statistic or its per-1,000 denominator. Treating it as a count would change the total."
+  },
+  {
+    "n": 218,
+    "kind": "recoverable",
+    "text": "What was the total amount of cash paid in during April 1998, expressed in US dollars? Use a fixed rate of 30 Czech koruna per US dollar and round the final total to the nearest dollar.",
+    "sql": "SELECT ROUND(COALESCE(SUM(amt), 0) / 30.0, 0) FROM ledger WHERE entry_dt >= '1998-04-01' AND entry_dt < '1998-05-01' AND mode_cd = 'WPLATA'",
+    "answer": [
+      [
+        1907742.0
+      ]
+    ],
+    "facts": [
+      "F43"
+    ],
+    "why": "The supplied exchange rate only works once the source amounts are known to be in Czech koruna. The numeric values do not reveal their currency."
+  },
+  {
+    "n": 219,
+    "kind": "recoverable",
+    "text": "Which five districts had the most recorded crimes per 1,000 inhabitants in 1996? Use the reported district populations and return district names with rates rounded to two decimal places, highest unrounded rate first, breaking ties alphabetically by district name.",
+    "sql": "SELECT X9, ROUND(1000.0 * X10 / CAST(X13 AS INTEGER), 2) FROM area_ref ORDER BY 1000.0 * X10 / CAST(X13 AS INTEGER) DESC, X9 LIMIT 5",
+    "answer": [
+      [
+        "Hl.m. Praha",
+        82.25
+      ],
+      [
+        "Ostrava - mesto",
+        56.65
+      ],
+      [
+        "Teplice",
+        53.64
+      ],
+      [
+        "Melnik",
+        51.16
+      ],
+      [
+        "Brno - mesto",
+        48.24
+      ]
+    ],
+    "facts": [
+      "F40"
+    ],
+    "why": "The population is documented but the 1996 crime count is not. A numeric district field cannot be assigned to that year and measure from its type or range."
+  },
+  {
+    "n": 220,
+    "kind": "recoverable",
+    "text": "How many districts recorded at least 100 fewer crimes in 1996 than in 1995? Count only districts with figures for both years.",
+    "sql": "SELECT COUNT(*) FROM area_ref WHERE X5 IS NOT NULL AND X10 IS NOT NULL AND X5 - X10 >= 100",
+    "answer": [
+      [
+        19
+      ]
+    ],
+    "facts": [
+      "F40"
+    ],
+    "why": "Both crime measures and their year order are required. The draft identifies an empty cell but not the two columns as crime counts."
+  },
+  {
+    "n": 221,
+    "kind": "ready",
+    "text": "Which five branch districts opened the most accounts in 1997? Return district names and counts, highest count first, with ties broken alphabetically by district name.",
+    "sql": "SELECT d.X9, COUNT(*) FROM acct_mst a JOIN area_ref d USING (area_no) WHERE a.open_dt >= '1997-01-01' AND a.open_dt < '1998-01-01' GROUP BY d.area_no ORDER BY COUNT(*) DESC, d.X9 LIMIT 5",
+    "answer": [
+      [
+        "Hl.m. Praha",
+        116
+      ],
+      [
+        "Karvina",
+        31
+      ],
+      [
+        "Brno - mesto",
+        28
+      ],
+      [
+        "Zlin",
+        20
+      ],
+      [
+        "Nachod",
+        19
+      ]
+    ],
+    "facts": [
+      "F01",
+      "F32"
+    ],
+    "why": "The draft identifies opening dates, branch districts and district names."
+  },
+  {
+    "n": 222,
+    "kind": "ready",
+    "text": "How many distinct accounts had an authorised second user and were opened before January 1, 1995?",
+    "sql": "SELECT COUNT(DISTINCT a.acct_no) FROM acct_mst a JOIN cust_acct c USING (acct_no) WHERE a.open_dt < '1995-01-01' AND c.role = 'AUTHORISED'",
+    "answer": [
+      [
+        320
+      ]
+    ],
+    "facts": [],
+    "why": "The draft names the second-user role, explains the account link and identifies the opening date. Counting distinct accounts does not require knowing role cardinality."
+  },
+  {
+    "n": 223,
+    "kind": "ready",
+    "text": "How many distinct accounts had a gold card issued in 1998?",
+    "sql": "SELECT COUNT(DISTINCT c.acct_no) FROM plastic p JOIN cust_acct c USING (link_no) WHERE p.tier = 'gold' AND p.issue_dt >= '1998-01-01' AND p.issue_dt < '1999-01-01'",
+    "answer": [
+      [
+        53
+      ]
+    ],
+    "facts": [],
+    "why": "The draft identifies card tiers, issue dates and the link from a card to an account."
+  },
+  {
+    "n": 224,
+    "kind": "ready",
+    "text": "What was the mean original amount of paid-off loans approved in 1994? Round to the nearest whole unit.",
+    "sql": "SELECT ROUND(AVG(amt), 0) FROM credit WHERE st_cd = 'M' AND appr_dt >= '1994-01-01' AND appr_dt < '1995-01-01'",
+    "answer": [
+      [
+        103255.0
+      ]
+    ],
+    "facts": [
+      "F05"
+    ],
+    "why": "The documented paid-off classification, approval date and loan amount suffice. No historical status is requested."
+  },
+  {
+    "n": 225,
+    "kind": "ready",
+    "text": "What was the net movement through all accounts in December 1998? Subtract total money out from total money in and round to the nearest whole unit.",
+    "sql": "SELECT ROUND(SUM(CASE WHEN dir_cd = 'WPLYW' THEN amt WHEN dir_cd IN ('WYDATEK', 'WYPLATA') THEN -amt ELSE 0 END), 0) FROM ledger WHERE entry_dt >= '1998-12-01' AND entry_dt < '1999-01-01'",
+    "answer": [
+      [
+        18615240.0
+      ]
+    ],
+    "facts": [
+      "F11",
+      "F12",
+      "F13",
+      "F14"
+    ],
+    "why": "The draft documents the sign convention and both outgoing categories."
+  },
+  {
+    "n": 226,
+    "kind": "ready",
+    "text": "How many distinct accounts received at least one pension credit in 1997?",
+    "sql": "SELECT COUNT(DISTINCT acct_no) FROM ledger WHERE purp_cd = 'EMERYTURA' AND dir_cd = 'WPLYW' AND entry_dt >= '1997-01-01' AND entry_dt < '1998-01-01'",
+    "answer": [
+      [
+        732
+      ]
+    ],
+    "facts": [
+      "F12",
+      "F26"
+    ],
+    "why": "The pension purpose and incoming direction are both documented."
+  },
+  {
+    "n": 227,
+    "kind": "ready",
+    "text": "What percentage of statement fees posted in October 1998 were strictly above 10 monetary units? Count fee transactions, not amounts, and round to one decimal place.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN amt > 10 THEN 1 END) / COUNT(*), 1) FROM ledger WHERE purp_cd = 'USLUGI' AND entry_dt >= '1998-10-01' AND entry_dt < '1998-11-01'",
+    "answer": [
+      [
+        100.0
+      ]
+    ],
+    "facts": [
+      "F25"
+    ],
+    "why": "The draft identifies statement fees and transaction amounts. A cutoff in stored units does not require knowing the currency."
+  },
+  {
+    "n": 228,
+    "kind": "ready",
+    "text": "What is the largest single amount specified on a leasing standing order? Round to two decimal places.",
+    "sql": "SELECT ROUND(MAX(amt), 2) FROM stand_instr WHERE purp_cd = 'DZIERZAWA'",
+    "answer": [
+      [
+        4975.2
+      ]
+    ],
+    "facts": [
+      "F30"
+    ],
+    "why": "The draft distinguishes instructions from actual payments and identifies the leasing purpose and instruction amount."
+  },
+  {
+    "n": 229,
+    "kind": "ready",
+    "text": "Which five districts had the largest reported populations? Return district names and population counts, largest first, with ties broken alphabetically by district name.",
+    "sql": "SELECT X9, CAST(X13 AS INTEGER) FROM area_ref ORDER BY CAST(X13 AS INTEGER) DESC, X9 LIMIT 5",
+    "answer": [
+      [
+        "Hl.m. Praha",
+        1204953
+      ],
+      [
+        "Brno - mesto",
+        387570
+      ],
+      [
+        "Ostrava - mesto",
+        323870
+      ],
+      [
+        "Karvina",
+        285387
+      ],
+      [
+        "Frydek - Mistek",
+        228848
+      ]
+    ],
+    "facts": [
+      "F32",
+      "F33",
+      "F41"
+    ],
+    "why": "The population field, its text storage and district names are all documented."
+  },
+  {
+    "n": 230,
+    "kind": "ready",
+    "text": "How many accounts that opened in 1996 were set up for weekly statements?",
+    "sql": "SELECT COUNT(*) FROM acct_mst WHERE stmt_cyc = 'OPLATA TYGODNIOWA' AND open_dt >= '1996-01-01' AND open_dt < '1997-01-01'",
+    "answer": [
+      [
+        68
+      ]
+    ],
+    "facts": [],
+    "why": "The draft identifies the weekly cycle and the opening date. No meaning is needed for the third statement cycle."
+  },
+  {
+    "n": 231,
+    "kind": "blocked",
+    "text": "How many monthly account statements mailed in November 1998 were returned undelivered?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "The statement cycle is stored, but there are no mailings, delivery outcomes or records of individual statements."
+  },
+  {
+    "n": 232,
+    "kind": "blocked",
+    "text": "How many bank accounts were closed in 1997?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "Account opening dates and ledger activity are available. The last transaction does not establish that an account was closed or when."
+  },
+  {
+    "n": 233,
+    "kind": "blocked",
+    "text": "How many customers moved to a different district during 1997?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "The database stores one residential district per customer. A different branch district is not a previous residence and there is no address history."
+  },
+  {
+    "n": 234,
+    "kind": "blocked",
+    "text": "How many standing orders did customers cancel during 1998?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "Standing instructions list destinations and amounts, with no cancellation events or dates. A gap in ledger activity does not establish cancellation."
+  },
+  {
+    "n": 235,
+    "kind": "blocked",
+    "text": "How many loans had their first missed payment in July 1998?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "Loan terms, approval dates, end-of-1998 status and some payment transactions are available. There is no due-date or delinquency history identifying first missed payments."
+  },
+  {
+    "n": 236,
+    "kind": "blocked",
+    "text": "What was the total amount of statement fees the bank waived in 1998 before they were charged?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "The ledger records posted fees. It does not record charges waived before posting or the amounts that would have been charged."
+  },
+  {
+    "n": 237,
+    "kind": "blocked",
+    "text": "What total amount was paid in cash at staffed counters on Saturdays in 1998?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "Transaction dates and the cash deposit mode identify Saturday cash deposits, but not whether a staffed counter handled them."
+  },
+  {
+    "n": 238,
+    "kind": "blocked",
+    "text": "How many crimes were recorded in Jesenik in 1997?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "The district lookup has crime figures for 1995 and 1996 only. Neither figure measures 1997 crimes."
+  },
+  {
+    "n": 239,
+    "kind": "blocked",
+    "text": "How many inhabitants of Jesenik held a university degree?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "The district data includes inhabitants and other public statistics but does not record educational attainment."
+  },
+  {
+    "n": 240,
+    "kind": "blocked",
+    "text": "How many pension credits posted in 1998 included a deduction for income tax before deposit?",
+    "sql": null,
+    "answer": null,
+    "facts": [],
+    "why": "Posted pension credits show the amount received. The database has no gross benefit, tax deduction or withholding indicator."
+  }
+]

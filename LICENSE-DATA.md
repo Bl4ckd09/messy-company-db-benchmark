@@ -8,7 +8,7 @@ These files are adapted from [BIRD Mini-Dev](https://github.com/bird-bench/mini_
 - `answers.json`
 - `ONTOLOGY.md`, `ONTOLOGY_DISGUISED.md` and `disguise.json`
 - `SOURCES.md`
-- `runs/`, `blind/refusal/` and `blind/runs/`
+- `runs/`, `blind/refusal/`, `blind/runs/`, `blind/owner/`, `blind/gaps/`, `blind/drafts/` and `blind/evidence/`
 
 `QUESTIONS.md` lists the changes made to the BIRD questions. BIRD's authors have not endorsed this project.
 

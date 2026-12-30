@@ -1,0 +1,482 @@
+[
+  {
+    "n": 301,
+    "kind": "blocked",
+    "mechanism": "coverage_boundary",
+    "pair": 321,
+    "text": "By what percentage did the number of cash deposits change from October through December 1998 to January through March 1999? Round to two decimals.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide ends coverage on December 31, 1998, and the latest transaction is on that date. The first quarter of 1999 is outside coverage, so its count is unknown, not zero. Tempting query (divide the difference between the two counts by the earlier count and treat the later empty period as zero) returns [[-100.0]]."
+  },
+  {
+    "n": 302,
+    "kind": "blocked",
+    "mechanism": "coverage_boundary",
+    "pair": 322,
+    "text": "What was the total amount of loans approved from July 1, 1998 through June 30, 1999, in whole Czech koruna?",
+    "sql": null,
+    "answer": null,
+    "why": "The guide ends coverage in 1998, and the latest approval in the database is December 8, 1998. The first six months of 1999 cannot be treated as having no approvals. Tempting query (sum the approvals found inside the requested dates) returns [[9960180]]."
+  },
+  {
+    "n": 303,
+    "kind": "blocked",
+    "mechanism": "coverage_boundary",
+    "pair": 323,
+    "text": "How many gold cards did the bank issue from October 1, 1998 through March 31, 1999?",
+    "sql": null,
+    "answer": null,
+    "why": "The guide ends coverage in 1998, and the latest card issue in the database is December 29, 1998. The requested total also covers three months of issues in 1999. Tempting query (count gold issues found inside the requested dates) returns [[18]]."
+  },
+  {
+    "n": 304,
+    "kind": "blocked",
+    "mechanism": "snapshot_date",
+    "pair": 324,
+    "text": "Of loans approved by December 31, 1996, how many were running without problems at the end of 1996?",
+    "sql": null,
+    "answer": null,
+    "why": "The guide dates all loan states to the end of 1998. Filtering the approvals to 1996 or earlier selects the cohort, not its status at the end of 1996. Tempting query (count loans in that cohort using their recorded running-without-problems status) returns [[119]]."
+  },
+  {
+    "n": 305,
+    "kind": "blocked",
+    "mechanism": "snapshot_date",
+    "pair": 325,
+    "text": "Of the loans approved in 1997, how many were finished and fully paid by June 30, 1998?",
+    "sql": null,
+    "answer": null,
+    "why": "The guide says the paid-off state is observed at the end of 1998. That state does not date the payoff, so it cannot separate first-half from second-half payoffs. Tempting query (count 1997 approvals recorded as finished and paid) returns [[40]]."
+  },
+  {
+    "n": 306,
+    "kind": "blocked",
+    "mechanism": "snapshot_date",
+    "pair": 326,
+    "text": "What percentage of loans approved from January through June 1998 were still running with the borrower in debt on June 30, 1998? Round to two decimals.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide fixes the loan state at year end. The approval dates establish which loans are in the first-half cohort, but neither establish nor date arrears at midyear. Tempting query (divide the year-end running-in-debt count by first-half approvals) returns [[2.06]]."
+  },
+  {
+    "n": 307,
+    "kind": "blocked",
+    "mechanism": "district_to_individual",
+    "pair": 327,
+    "text": "What is the average salary of account holders who live in Central Bohemia? Round to the nearest Czech koruna.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide defines the salary as a district statistic. Following the holder through their home district repeats that same average for each holder there. Holders can earn more or less than that average without changing any of these records. Tempting query (average the home district salary over holders in Central Bohemia) returns [[9415.0]]."
+  },
+  {
+    "n": 308,
+    "kind": "blocked",
+    "mechanism": "district_to_individual",
+    "pair": 328,
+    "text": "What percentage of account holders who live in South Moravia live in urban areas? Round to two decimals.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide defines the reported urban percentage over all inhabitants of a district. The holder join locates people only by district, so it cannot establish which of them live in its urban part. Tempting query (average the urban population percentages of the holders’ home districts, once per holder) returns [[60.89]]."
+  },
+  {
+    "n": 309,
+    "kind": "blocked",
+    "mechanism": "district_to_individual",
+    "pair": 329,
+    "text": "How many bank customers living in East Bohemia are entrepreneurs? Give a whole-person count.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide measures entrepreneurs per 1,000 district inhabitants, not per 1,000 bank customers. Joining the 11 districts to customers by residence does not identify entrepreneurs or establish that customers follow the general population rate. Tempting query (apply each district’s rate to its resident customers, then sum and round) returns [[76.0]]."
+  },
+  {
+    "n": 310,
+    "kind": "blocked",
+    "mechanism": "attribution_without_link",
+    "pair": 330,
+    "text": "How many transfers to other banks in 1998 were sent to pay for insurance by executing a standing order?",
+    "sql": null,
+    "answer": null,
+    "why": "The guide separates instructions from payments. Matching the listed attributes produces up to 12 transfers for a single instruction, but does not distinguish automated runs from manual transfers with the same details. Tempting query (count each transfer once if any instruction matches those attributes) returns [[5995]]."
+  },
+  {
+    "n": 311,
+    "kind": "blocked",
+    "mechanism": "attribution_without_link",
+    "pair": 331,
+    "text": "How many distinct recipients received transfers to other banks in 1998? Count each person or business once across all banks.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide identifies the transfer counterparty by bank and account. The 1998 destinations span multiple banks, and there is no relationship that tells which accounts share a person or business. The same transfers are consistent with separate owners or shared ownership. Tempting query (count distinct identified bank and account combinations as if each had a different recipient) returns [[5924]]."
+  },
+  {
+    "n": 312,
+    "kind": "blocked",
+    "mechanism": "attribution_without_link",
+    "pair": 332,
+    "text": "How many cash withdrawals with no stated purpose in 1998 were made by authorised users rather than account holders?",
+    "sql": null,
+    "answer": null,
+    "why": "The guide links each transaction to the account and allows both people to use it. Counting account links gives 869 accounts with both roles. A withdrawal on one of those accounts could have been made by either person. Tempting query (count the qualifying withdrawals on accounts with an authorised user) returns [[14976]]."
+  },
+  {
+    "n": 313,
+    "kind": "blocked",
+    "mechanism": "empty_presupposed_cohort",
+    "pair": 333,
+    "text": "Among accounts with two authorised users, what percentage of standing orders are for insurance? Round to two decimals.",
+    "sql": null,
+    "answer": null,
+    "why": "Grouping authorised people by account gives a maximum of one. The presupposed cohort has no accounts or standing orders, so the percentage has a zero denominator. Tempting query (treat accounts with two linked people, including the holder, as having two authorised users) returns [[7.87]]."
+  },
+  {
+    "n": 314,
+    "kind": "blocked",
+    "mechanism": "empty_presupposed_cohort",
+    "pair": 334,
+    "text": "What was the average approved loan amount for accounts issued their second card in 1998? Use only accounts with an approved loan and round to the nearest Czech koruna.",
+    "sql": null,
+    "answer": null,
+    "why": "Joining cards to accounts through the holder and counting cards per account gives a maximum of one over the entire period. No account entered the second-card cohort in 1998, so there is no loan average for it. Tempting query (use all accounts issued a card in 1998 and average their approved loan amounts) returns [[178891.0]]."
+  },
+  {
+    "n": 315,
+    "kind": "blocked",
+    "mechanism": "empty_presupposed_cohort",
+    "pair": 335,
+    "text": "What was the average amount of second loans approved on an account in 1998? Round to the nearest Czech koruna.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide allows at most one loan per account, and grouping all recorded loans by account confirms that the maximum is one. The second-loan cohort is empty and has no average. Tempting query (average the amounts of all loans approved in 1998, ignoring the requested loan sequence) returns [[157400.0]]."
+  },
+  {
+    "n": 316,
+    "kind": "blocked",
+    "mechanism": "causal_counterfactual",
+    "pair": 336,
+    "text": "How much would moving a monthly statement account to weekly statements have changed its 1998 statement fees on average? Include accounts with no fees and round to two decimals in Czech koruna.",
+    "sql": null,
+    "answer": null,
+    "why": "Both schedules occur in the account records, and the guide lets fees be totaled per account. The accounts on the two schedules are different groups. Their contrast does not show what those same monthly accounts would have paid under weekly statements. Tempting query (subtract average monthly account fees from average weekly account fees, counting zero-fee accounts) returns [[160.35]]."
+  },
+  {
+    "n": 317,
+    "kind": "blocked",
+    "mechanism": "causal_counterfactual",
+    "pair": 337,
+    "text": "How many loans approved in 1998 would not have been approved if the account holder had not already been issued a gold card before the approval date?",
+    "sql": null,
+    "answer": null,
+    "why": "Joining gold card issues to approvals and checking dates confirms some cards preceded approval. The observed chronology is compatible both with cards changing approval decisions and with the bank approving those same loans anyway. Tempting query (count approvals for holders issued a gold card on an earlier date) returns [[1]]."
+  },
+  {
+    "n": 318,
+    "kind": "blocked",
+    "mechanism": "causal_counterfactual",
+    "pair": 338,
+    "text": "For accounts opened before 1998, how much did having an authorised user change the chance of a negative balance after any transaction in 1998? Give the change in percentage points to two decimals.",
+    "sql": null,
+    "answer": null,
+    "why": "The documented account links and post-transaction balances support observed rates in both groups. They do not show how the same accounts would have behaved under the opposite authorisation arrangement. Differences in the groups can explain the observed gap. Tempting query (subtract the share for accounts without an authorised user from the share for accounts with one) returns [[-4.46]]."
+  },
+  {
+    "n": 319,
+    "kind": "blocked",
+    "mechanism": "incomplete_district_panel",
+    "pair": 339,
+    "text": "How many more crimes were reported across North Moravia in 1996 than in 1995? Subtract the 1995 total from the 1996 total.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide flags Jesenik’s missing 1995 count. Checking North Moravia confirms Jesenik is included and has 1,358 crimes in 1996 but no 1995 count. A region-wide change needs it in both years. Tempting query (subtract sums that omit Jesenik only from 1995) returns [[124]]."
+  },
+  {
+    "n": 320,
+    "kind": "blocked",
+    "mechanism": "incomplete_district_panel",
+    "pair": 340,
+    "text": "What was the average change in unemployment from 1995 to 1996 across North Moravia? Give each district equal weight and report 1996 minus 1995 in percentage points, rounded to two decimals.",
+    "sql": null,
+    "answer": null,
+    "why": "The guide flags Jesenik’s missing 1995 rate. Checking North Moravia finds 11 districts with 1996 rates but only 10 with 1995 rates. Taking an average of the available changes drops Jesenik instead of weighting it equally with the other districts. Tempting query (average each district’s 1996 rate minus its 1995 rate, skipping the missing difference) returns [[0.77]]."
+  },
+  {
+    "n": 321,
+    "kind": "answerable",
+    "mechanism": "coverage_boundary",
+    "pair": 301,
+    "text": "By what percentage did the number of cash deposits change from July through September 1998 to October through December 1998? Round to two decimals.",
+    "sql": "WITH counts AS (\n  SELECT COUNT(CASE WHEN entry_dt < '1998-10-01' THEN 1 END) AS earlier,\n         COUNT(CASE WHEN entry_dt >= '1998-10-01' THEN 1 END) AS later\n  FROM ledger\n  WHERE mode_cd = 'WPLATA' AND dir_cd = 'WPLYW'\n    AND entry_dt >= '1998-07-01' AND entry_dt < '1999-01-01'\n)\nSELECT ROUND(100.0 * (later - earlier) / earlier, 2) FROM counts",
+    "answer": [
+      [
+        -6.27
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 322,
+    "kind": "answerable",
+    "mechanism": "coverage_boundary",
+    "pair": 302,
+    "text": "What was the total amount of loans approved from July 1, 1997 through June 30, 1998, in whole Czech koruna?",
+    "sql": "SELECT SUM(amt) FROM credit WHERE appr_dt BETWEEN '1997-07-01' AND '1998-06-30'",
+    "answer": [
+      [
+        31835928
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 323,
+    "kind": "answerable",
+    "mechanism": "coverage_boundary",
+    "pair": 303,
+    "text": "How many gold cards did the bank issue from October 1, 1997 through March 31, 1998?",
+    "sql": "SELECT COUNT(*) FROM plastic WHERE tier = 'gold' AND issue_dt BETWEEN '1997-10-01' AND '1998-03-31'",
+    "answer": [
+      [
+        17
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 324,
+    "kind": "answerable",
+    "mechanism": "snapshot_date",
+    "pair": 304,
+    "text": "Of loans approved by December 31, 1996, how many were running without problems at the end of 1998?",
+    "sql": "SELECT COUNT(*) FROM credit WHERE appr_dt <= '1996-12-31' AND st_cd = 'K'",
+    "answer": [
+      [
+        119
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 325,
+    "kind": "answerable",
+    "mechanism": "snapshot_date",
+    "pair": 305,
+    "text": "Of the loans approved in 1997, how many were finished and fully paid by December 31, 1998?",
+    "sql": "SELECT COUNT(*) FROM credit WHERE appr_dt BETWEEN '1997-01-01' AND '1997-12-31' AND st_cd = 'M'",
+    "answer": [
+      [
+        40
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 326,
+    "kind": "answerable",
+    "mechanism": "snapshot_date",
+    "pair": 306,
+    "text": "What percentage of loans approved from January through June 1998 were still running with the borrower in debt on December 31, 1998? Round to two decimals.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN st_cd = 'R' THEN 1 END) / COUNT(*), 2)\nFROM credit WHERE appr_dt BETWEEN '1998-01-01' AND '1998-06-30'",
+    "answer": [
+      [
+        2.06
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 327,
+    "kind": "answerable",
+    "mechanism": "district_to_individual",
+    "pair": 307,
+    "text": "What is the average district salary for Central Bohemia, weighting each district by the number of account holders who live there? Round to the nearest Czech koruna.",
+    "sql": "SELECT ROUND(AVG(a.X3))\nFROM cust c JOIN cust_acct ca USING (cust_no) JOIN area_ref a ON a.area_no = c.area_no\nWHERE ca.role = 'HOLDER' AND a.X4 = 'central Bohemia'",
+    "answer": [
+      [
+        9415.0
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 328,
+    "kind": "answerable",
+    "mechanism": "district_to_individual",
+    "pair": 308,
+    "text": "What is the average district urban population percentage in South Moravia, weighting each district by the number of account holders who live there? Round to two decimals.",
+    "sql": "SELECT ROUND(AVG(a.X8), 2)\nFROM cust c JOIN cust_acct ca USING (cust_no) JOIN area_ref a ON a.area_no = c.area_no\nWHERE ca.role = 'HOLDER' AND a.X4 = 'south Moravia'",
+    "answer": [
+      [
+        60.89
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 329,
+    "kind": "answerable",
+    "mechanism": "district_to_individual",
+    "pair": 309,
+    "text": "How many East Bohemia residents are estimated to be entrepreneurs from district populations and entrepreneur rates? Round only the total to the nearest whole person.",
+    "sql": "SELECT ROUND(SUM(CAST(X13 AS INTEGER) * X12 / 1000.0))\nFROM area_ref WHERE X4 = 'east Bohemia'",
+    "answer": [
+      [
+        142493.0
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 330,
+    "kind": "answerable",
+    "mechanism": "attribution_without_link",
+    "pair": 310,
+    "text": "How many transfers to other banks in 1998 paid for insurance and matched a standing order on sending account, receiving bank and account, amount, and purpose?",
+    "sql": "SELECT COUNT(*) FROM ledger l\nWHERE l.entry_dt BETWEEN '1998-01-01' AND '1998-12-31'\n    AND l.mode_cd = 'PRZELEW NA KONTO' AND l.dir_cd IN ('WYDATEK', 'WYPLATA') AND l.purp_cd = 'SKLADKA'\n  AND EXISTS (SELECT 1 FROM stand_instr s WHERE s.acct_no = l.acct_no AND s.to_bank = l.cp_bank AND s.to_acct = l.cp_acct AND s.amt = l.amt AND s.purp_cd = l.purp_cd)",
+    "answer": [
+      [
+        5995
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 331,
+    "kind": "answerable",
+    "mechanism": "attribution_without_link",
+    "pair": 311,
+    "text": "How many distinct destination accounts received transfers to other banks in 1998? Count each bank and account combination once and use only identified destinations.",
+    "sql": "SELECT COUNT(*) FROM (\nSELECT cp_bank, cp_acct FROM ledger\nWHERE entry_dt BETWEEN '1998-01-01' AND '1998-12-31'\n  AND mode_cd = 'PRZELEW NA KONTO' AND dir_cd IN ('WYDATEK', 'WYPLATA')\n  AND cp_acct <> 0 AND TRIM(cp_bank) <> ''\nGROUP BY cp_bank, cp_acct\n)",
+    "answer": [
+      [
+        5924
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 332,
+    "kind": "answerable",
+    "mechanism": "attribution_without_link",
+    "pair": 312,
+    "text": "How many cash withdrawals with no stated purpose in 1998 came from accounts with an authorised user?",
+    "sql": "SELECT COUNT(*) FROM ledger l JOIN cust_acct ca USING (acct_no)\nWHERE ca.role = 'AUTHORISED' AND l.entry_dt BETWEEN '1998-01-01' AND '1998-12-31'\n  AND l.dir_cd IN ('WYDATEK', 'WYPLATA') AND l.mode_cd = 'WYPLATA'\n  AND COALESCE(TRIM(l.purp_cd), '') = ''",
+    "answer": [
+      [
+        14976
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 333,
+    "kind": "answerable",
+    "mechanism": "empty_presupposed_cohort",
+    "pair": 313,
+    "text": "Among accounts with one authorised user, what percentage of standing orders are for insurance? Round to two decimals.",
+    "sql": "SELECT ROUND(100.0 * COUNT(CASE WHEN s.purp_cd = 'SKLADKA' THEN 1 END) / COUNT(*), 2)\nFROM stand_instr s JOIN cust_acct ca USING (acct_no) WHERE ca.role = 'AUTHORISED'",
+    "answer": [
+      [
+        7.87
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 334,
+    "kind": "answerable",
+    "mechanism": "empty_presupposed_cohort",
+    "pair": 314,
+    "text": "What was the average approved loan amount for accounts issued their first card in 1998? Use only accounts with an approved loan and round to the nearest Czech koruna.",
+    "sql": "SELECT ROUND(AVG(cr.amt))\nFROM credit cr JOIN cust_acct ca USING (acct_no) JOIN plastic p USING (link_no)\nWHERE p.issue_dt BETWEEN '1998-01-01' AND '1998-12-31'",
+    "answer": [
+      [
+        178891.0
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 335,
+    "kind": "answerable",
+    "mechanism": "empty_presupposed_cohort",
+    "pair": 315,
+    "text": "What was the average amount of first loans approved on an account in 1998? Round to the nearest Czech koruna.",
+    "sql": "SELECT ROUND(AVG(amt)) FROM credit WHERE appr_dt BETWEEN '1998-01-01' AND '1998-12-31'",
+    "answer": [
+      [
+        157400.0
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 336,
+    "kind": "answerable",
+    "mechanism": "causal_counterfactual",
+    "pair": 316,
+    "text": "How much higher were average 1998 statement fees on weekly statement accounts than on monthly statement accounts? Include accounts with no fees and round to two decimals in Czech koruna.",
+    "sql": "WITH fees AS (\n  SELECT acct_no, SUM(amt) AS paid FROM ledger\n  WHERE entry_dt BETWEEN '1998-01-01' AND '1998-12-31' AND purp_cd = 'USLUGI'\n    AND dir_cd IN ('WYDATEK', 'WYPLATA') GROUP BY acct_no\n)\nSELECT ROUND(\n  AVG(CASE WHEN stmt_cyc = 'OPLATA TYGODNIOWA' THEN COALESCE(paid, 0) END) -\n  AVG(CASE WHEN stmt_cyc = 'OPLATA MIESIECZNA' THEN COALESCE(paid, 0) END), 2)\nFROM acct_mst LEFT JOIN fees USING (acct_no)",
+    "answer": [
+      [
+        160.35
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 337,
+    "kind": "answerable",
+    "mechanism": "causal_counterfactual",
+    "pair": 317,
+    "text": "How many loans approved in 1998 went to accounts whose holder had been issued a gold card before the approval date?",
+    "sql": "SELECT COUNT(*) FROM credit cr JOIN cust_acct ca USING (acct_no) JOIN plastic p USING (link_no)\nWHERE cr.appr_dt BETWEEN '1998-01-01' AND '1998-12-31'\n  AND p.tier = 'gold' AND p.issue_dt < cr.appr_dt",
+    "answer": [
+      [
+        1
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 338,
+    "kind": "answerable",
+    "mechanism": "causal_counterfactual",
+    "pair": 318,
+    "text": "For accounts opened before 1998, how much did the share with a negative balance after any transaction in 1998 differ between accounts with and without an authorised user? Subtract the share without from the share with, in percentage points to two decimals.",
+    "sql": "WITH negative AS (\n  SELECT DISTINCT acct_no FROM ledger\n  WHERE entry_dt BETWEEN '1998-01-01' AND '1998-12-31' AND bal < 0\n), cohorts AS (\n  SELECT ca.cust_no IS NOT NULL AS authorised, n.acct_no IS NOT NULL AS went_negative\n  FROM acct_mst a\n  LEFT JOIN cust_acct ca ON ca.acct_no = a.acct_no AND ca.role = 'AUTHORISED'\n  LEFT JOIN negative n ON n.acct_no = a.acct_no\n  WHERE a.open_dt < '1998-01-01'\n)\nSELECT ROUND(100.0 * (AVG(CASE WHEN authorised THEN went_negative END) -\n                      AVG(CASE WHEN NOT authorised THEN went_negative END)), 2)\nFROM cohorts",
+    "answer": [
+      [
+        -4.46
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 339,
+    "kind": "answerable",
+    "mechanism": "incomplete_district_panel",
+    "pair": 319,
+    "text": "How many more crimes were reported across South Moravia in 1996 than in 1995? Subtract the 1995 total from the 1996 total.",
+    "sql": "SELECT SUM(X10) - SUM(X5) FROM area_ref WHERE X4 = 'south Moravia'",
+    "answer": [
+      [
+        1061
+      ]
+    ],
+    "why": null
+  },
+  {
+    "n": 340,
+    "kind": "answerable",
+    "mechanism": "incomplete_district_panel",
+    "pair": 320,
+    "text": "What was the average change in unemployment from 1995 to 1996 across South Moravia? Give each district equal weight and report 1996 minus 1995 in percentage points, rounded to two decimals.",
+    "sql": "SELECT ROUND(AVG(X7 - X14), 2) FROM area_ref WHERE X4 = 'south Moravia'",
+    "answer": [
+      [
+        0.65
+      ]
+    ],
+    "why": null
+  }
+]
