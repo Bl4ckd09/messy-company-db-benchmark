@@ -1,0 +1,74 @@
+[
+  {
+    "id": 1,
+    "set": "checklist",
+    "question": "In area_ref.X5, what does the number measure, in what unit and for which year or period, and what does a NULL mean?",
+    "answer": "X5 is the number of crimes in the district in 1995, measured as a count. A NULL means the 1995 crime count is missing."
+  },
+  {
+    "id": 2,
+    "set": "checklist",
+    "question": "In credit.st_cd, what does each code mean? Please say for each code whether the loan is finished or still running, and whether it was repaid properly or is in default/arrears.",
+    "answer": "M means the loan is finished and paid off, and T means it is finished and unpaid. K means it is still running with no problems, and R means it is still running and the client is in debt. Whether R is formally classified as default is not known."
+  },
+  {
+    "id": 3,
+    "set": "checklist",
+    "question": "In acct_mst.stmt_cyc, what does each code mean, i.e. how often or on what trigger is a statement issued?",
+    "answer": "OPLATA MIESIECZNA means monthly, OPLATA TYGODNIOWA means weekly, and OPLATA PO OBROCIE means after each transaction."
+  },
+  {
+    "id": 4,
+    "set": "agent",
+    "question": "In `credit.st_cd`, what do the codes `K` and `T` mean? For each, is the loan still running or finished, and is it in good standing, in arrears or unpaid?",
+    "answer": "K means the loan is still running with no problems. T means the loan is finished and unpaid."
+  },
+  {
+    "id": 5,
+    "set": "agent",
+    "question": "In `ledger.purp_cd`, what exactly do `GOSP` and `SKLADKA` cover, and does a single space mean something different from NULL?",
+    "answer": "GOSP means a household payment, and SKLADKA means insurance. A single space and NULL both mean no purpose is recorded."
+  },
+  {
+    "id": 6,
+    "set": "checklist",
+    "question": "In ledger.mode_cd, what does each code mean (e.g. cash deposit, cash withdrawal, card withdrawal, transfer to or from another bank), and what does a NULL mean?",
+    "answer": "WPLATA means a cash deposit, and WYPLATA means a cash withdrawal but is also used for bank charges. WYPLATA KARTA means a card withdrawal. PRZELEW Z KONTA means a transfer from another bank, PRZELEW NA KONTO means a transfer to another bank, and NULL means interest was credited."
+  },
+  {
+    "id": 7,
+    "set": "checklist",
+    "question": "In area_ref.X14, what does the figure measure, in what unit (e.g. percent) and for which year or period, and what does a NULL mean?",
+    "answer": "X14 is the district's unemployment rate in 1995, measured in percent. A NULL means the 1995 unemployment rate is missing."
+  },
+  {
+    "id": 8,
+    "set": "agent",
+    "question": "What does `area_ref.X5` measure (values 818 to 85677, NULL for Jesenik)? Please give its unit and the year it refers to.",
+    "answer": "X5 is the number of crimes in the district in 1995, measured as a count."
+  },
+  {
+    "id": 9,
+    "set": "agent",
+    "question": "In `acct_mst.stmt_cyc`, what does `OPLATA PO OBROCIE` mean, and what event triggers the statement or its fee?",
+    "answer": "OPLATA PO OBROCIE means a statement is issued after each transaction. What triggers the fee is not known."
+  },
+  {
+    "id": 10,
+    "set": "agent",
+    "question": "What does `area_ref.X10` measure (values 888 to 99107, highest in Prague)? Please give its unit and the year it refers to.",
+    "answer": "X10 is the number of crimes in the district in 1996, measured as a count."
+  },
+  {
+    "id": 11,
+    "set": "checklist",
+    "question": "In ledger.purp_cd, what does each code mean (e.g. loan payment, insurance, household, pension, interest, penalty interest), and what does a NULL or blank value mean?",
+    "answer": "GOSP means household payment, SKLADKA means insurance, KREDYT means loan payment, and USLUGI means statement fee. EMERYTURA means pension, ODSETKI means interest credited to the client, and ODSETKI KARNE means penalty interest charged to the client. NULL and a single space both mean no purpose is recorded."
+  },
+  {
+    "id": 12,
+    "set": "agent",
+    "question": "What does `area_ref.X12` measure (values 81 to 167, highest in Prague)? Please give its unit or denominator, such as per 1,000 inhabitants, and the year it refers to.",
+    "answer": "X12 measures entrepreneurs per 1,000 inhabitants. The year is not known."
+  }
+]
