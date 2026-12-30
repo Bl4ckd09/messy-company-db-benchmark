@@ -89,6 +89,7 @@ The data owner was simulated by a second model that could read the full guide. A
 
 - This is a case study: one database with 8 tables, 131 questions and one small model (Claude Haiku 5.5).
 - The guide was written after the 11 questions had been read, so the first test was not blind.
+- Scoring ignores extra columns in an answer. Counting them as wrong gives 88 and 107 of 110 in the guide test, and 51% and 24% wrong in the refusal test. One run in the gap test would also change. The data owner scores stay the same.
 - The data owner test ran each question once, with one draft guide.
 - One of the 20 impossible questions in the follow-up test turned out to have a fair answer. Leaving it out changes no conclusion.
 - The plans and pass marks for the refusal, gap and data owner tests were written before each one ran. They are in [`PLAN.md`](blind/PLAN.md), [`GAPS.md`](blind/GAPS.md) and [`OWNER.md`](blind/OWNER.md).
